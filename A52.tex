@@ -1,0 +1,187 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,top=.99in,bottom=1in,left=1.02in,right=1.02in]{geometry}
+\usepackage{amsmath,amssymb,xcolor,hyperref}
+\definecolor{ink}{HTML}{152938}
+\definecolor{accent}{HTML}{006A68}
+\definecolor{shade}{HTML}{DAEFEC}
+\definecolor{soft}{HTML}{EAF0F3}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,
+  pdftitle={Learning a Hamiltonian with two long query times},pdfauthor={Brett Kuprel, PhD}}
+\pagestyle{empty}
+\linespread{1.04}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt plus 1pt minus 1pt}
+\newcommand{\heading}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1}}
+\newcommand{\oqm}{\href{https://openquantumproblems.com/p/A52}{Open Quantum Problems A52}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\known}[1]{\colorbox{soft}{\makebox[1.08in]{\strut $#1$}}}
+\newcommand{\query}[1]{\colorbox{shade}{\makebox[1.39in]{\strut\color{accent} $#1$}}}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+{\sffamily\bfseries\fontsize{19}{23}\selectfont Learning a Hamiltonian with two long query times\par}
+{\sffamily\large Brett Kuprel, PhD\par}
+{\sffamily\color{accent}A proposed solution to \oqm\quad$\cdot$\quad 16 December 2026\par}
+
+A lower bound on the duration of every experiment still allows two long experiments whose durations differ by a short interval. Their outputs can be compared without reversing the unknown dynamics. Repeating both experiments separately, with corrections based on the latest estimate, gives a signal proportional to the remaining error.
+
+\heading{1\quad Result}
+Let $H=\sum_{a=1}^m x_a\sigma_a$ on $n$ qubits. The $\sigma_a$ are known, distinct, nonidentity Pauli strings and $|x_a|\le1$. A query applies the channel of $e^{-itH}$ for a chosen $t\ge T_0$, where $T_0>0$ is fixed. Known operations, measurements and ancillas are allowed between queries. The identity coefficient is unobservable and set to zero.
+
+\lead{Theorem.} For $0<\varepsilon\le1$, one can estimate all $m$ coefficients to additive error $\varepsilon$ simultaneously with probability at least $2/3$. Choose
+\[
+ T=\lceil T_0\rceil+1,\qquad M=m+1,\qquad K=64TM^2,\qquad h=1/K.
+\]
+The only query times are $T$ and $T+h$, independent of $\varepsilon$. The total duration of all unknown evolutions, on every measurement history, is
+\[
+ O\!\left(\frac{T^5 (m+1)^{10}\,[1+\log(1/\varepsilon)]}{\varepsilon}\right).
+\]
+For fixed $T_0$ the known circuit and classical costs are polynomial in $n,m,1/\varepsilon$.
+
+\lead{Application to A52.} The per-site bound in the question implies $|x_a|\le1$ because each string touches a site. Bounded degree gives $m=O(n)$. The result allows $\|H\|$ to grow with $n$ and supplies the requested inverse-precision dependence up to a logarithm. The polynomial in $n$ remains. The estimate is an asymptotic guarantee with large constants.
+
+\heading{Relation to earlier work}
+Tang asks the long-time learning question in [1]. Shin, Lee and Oh [2] study minimum-duration queries for sparse Hamiltonians. Zhang [3, Eq.~(4)] uses two Choi states and a swap to obtain a coarse estimate in a globally normalized model with unknown labels. Here the labels are given. The key step is to compare two \emph{separately powered, compensated} evolutions at every scale. A direct bound on their relative product handles noncommuting errors.
+
+\newpage
+\heading{2\quad Two forward experiments}
+Use skew-Hermitian generators $P_a=-i\sigma_a$, $X=\sum_a x_aP_a=-iH$ and $Y=\sum_a y_aP_a$, where $y$ is the current estimate. Denote normalized trace by $\tau=2^{-n}\tr$. Then $\tau(P_a)=0$ and $\tau(P_a^\dagger P_b)=\delta_{ab}$. All norms of operators below are Euclidean operator norms.
+
+Prepare two independent maximally entangled pairs. On the system half of each, perform one of the following sequences $r$ times, reading left to right. The shaded green steps are the only oracle calls. The other steps use known $Y$.
+
+\begin{center}
+\setlength{\fboxsep}{4pt}
+\begin{tabular}{@{}l@{\quad}c@{\;}c@{\;}c@{\;}c@{\;}c@{}}
+$B$ & \known{e^{-TY}} & $\longrightarrow$ & \query{e^{TX}} & & \\
+\noalign{\vskip5pt}
+$A$ & \known{e^{-TY}} & $\longrightarrow$ & \query{e^{(T+h)X}} & $\longrightarrow$ & \known{e^{-hY}}
+\end{tabular}
+\end{center}
+With rightmost factors acting first, the one-step unitaries satisfy
+\[
+ B=e^{TX}e^{-TY},\qquad A=e^{-hY}e^{(T+h)X}e^{-TY},\qquad
+ AB^\dagger=e^{-hY}e^{hX}=:V.
+\]
+The cancellation is exact. The product $AB^\dagger$ is used in the analysis alone.
+
+\heading{The measured quantity}
+Write $|U\rangle=(U\otimes I)2^{-n/2}\sum_z |z,z\rangle$ for a Choi vector. Its inner product satisfies $\langle U|W\rangle=\tau(U^\dagger W)$. On $|B^r\rangle|A^r\rangle$ run a Hadamard test of the known unitary that swaps the two entire pairs and then acts by $P_a^\dagger$ on the first system. The ancilla controls only these known gates. The $+1$ probability is one quarter of the squared norm of
+\[
+ |B^r\rangle|A^r\rangle+|P_a^\dagger A^r\rangle|B^r\rangle.
+\]
+Consequently, writing $D_r=A^r(B^r)^\dagger$, the mean sign is
+\begin{align*}
+ u_a&=\operatorname{Re}\!\left[\tau((B^r)^\dagger P_a^\dagger A^r)\,
+                                  \tau((A^r)^\dagger B^r)\right]\\
+    &=\operatorname{Re}\!\left[\tau(P_a^\dagger D_r)\overline{\tau(D_r)}\right].
+\end{align*}
+Each unknown channel can carry an arbitrary global phase, which cancels from this product. Both arms need only ordinary channel access. If the oracle acts on a single fixed register, store the first arm in an ancilla by a known swap before using the register for the second arm.
+
+\lead{Why the order matters.} The two powered circuits produce $D_r$, which need not equal $V^r$. The next estimate controls the resulting error directly.
+
+\newpage
+\heading{3\quad What repetition amplifies}
+Suppose $\max_a|x_a-y_a|\le d\le1$, where $d>0$. Set $R=X-Y$ and $Z=hR$. We have $\|R\|\le Md$, $\|X\|\le M$ and $\|Y\|\le 2M$. For every integer $r\ge1$ with $(r-1)d\le h$ and $rd\le2$, we claim
+\[
+ \boxed{\displaystyle |u_a-rh(x_a-y_a)|\le rhd/8.} \tag{1}
+\]
+
+\lead{One step.} The derivative of $e^{-tY}e^{tX}$ is $e^{-tY}R e^{tX}$, of norm $\|R\|$. Its distance from $R$ is at most $t(\|Y\|+\|X\|)\|R\|$ for $t\ge0$, by expanding the difference and using $\|e^{tX}-I\|\le t\|X\|$. Thus
+\[
+ \|V-I\|\le hMd,\qquad
+ \alpha:=\|V-I-Z\|\le 3h^2 M^2d.
+\]
+The same derivative estimate on $e^{tX}e^{-tY}$ gives $\|B-I\|\le TMd$. Since $A=VB$, we have $\|A-I\|\le (T+h)Md$. In particular,
+\[
+ \beta:=\|AZB^\dagger-Z\|
+ \le(\|A-I\|+\|B-I\|)\|Z\|\le 3Th M^2 d^2 .
+\]
+
+\lead{Many steps.} Start with $D_0=I$. The exact recursion $D_{k+1}=AD_k B^\dagger$ implies
+\[
+ D_{k+1}-I=A(D_k-I)B^\dagger+(V-I).
+\]
+Thus $\|D_r-I\|\le rhMd$. Subtracting the linear part, the new error $E_k=D_k-I-kZ$ satisfies
+\[
+ E_{k+1}=AE_kB^\dagger+(V-I-Z)+k(AZB^\dagger-Z).
+\]
+Multiplication on either side by a unitary preserves the norm. Since $E_0=0$ and $k\le r-1$ in the recursion,
+\[
+ \|E_r\|\le r\big(\alpha+(r-1)\beta\big).
+\]
+
+\lead{Readout.} Normalized trace obeys $|\tau(Q)|\le\|Q\|$. Since $\tau(P_a)=0$, we have $|\tau(P_a^\dagger D_r)|\le\|D_r-I\|$. Replacing $\overline{\tau(D_r)}$ by $1$ in the signal therefore costs at most $\|D_r-I\|^2$. The remaining term is
+\[
+ \tau(P_a^\dagger D_r)=rh(x_a-y_a)+\tau(P_a^\dagger E_r)
+\]
+by Pauli orthogonality. Combining these estimates gives
+\begin{align*}
+ \frac{|u_a-rh(x_a-y_a)|}{rhd}
+ &\le \frac{\|E_r\|+\|D_r-I\|^2}{rhd}\\
+ &\le M^2\big(3h+3T(r-1)d+rhd\big)\\
+ &\le 8TM^2h=1/8 .
+\end{align*}
+This proves (1), including the initial stage $r=1$ with no prior estimate.
+
+\newpage
+\heading{4\quad The estimator and its success probability}
+Take an integer $s$ with $2^{-s}\le\varepsilon$ and $2^s\le2/\varepsilon$, for example $s=1+\lfloor\log_2(1/\varepsilon)\rfloor$. Start at $y=0$. Define a tolerance $\eta$ and a sample count $N$ per coefficient per stage by
+\[
+ \eta=h^2/8,\qquad N=3(m+1)(s+1)(8K^2)^2.
+\]
+For each stage $j=0,\ldots,s-1$, perform the following operations.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\item Put $d=2^{-j}$ and $r=r_j=1+\lfloor 2^j/K\rfloor$.
+\item With $y$ fixed, collect $N$ independent signs from the two experiments on page~2 for each $a$. Denote their empirical mean by $z_a$.
+\item Update all coefficients simultaneously by $y_a\gets y_a+z_a/(rh)$.
+\end{enumerate}
+
+\lead{Accuracy.} The schedule ensures $(r-1)d\le h<rd\le h+d\le2$. Hence $\eta\le rhd/8$. Allow an implementation error of at most $\eta$ in each mean sign. If the empirical means differ from the implemented means by at most $\eta$, equation (1) yields
+\[
+ \left|x_a-\left(y_a+\frac{z_a}{rh}\right)\right|
+ \le d/8+2\eta/(rh)\le 3d/8\le d/2 .
+\]
+The initial error is at most one. Induction gives final error at most $2^{-s}$ in every coefficient on the event that all the sampling errors meet their tolerances.
+
+\lead{Confidence.} Conditional on any previous history, an average of $N$ fresh signs has variance at most $1/N$. Chebyshev's inequality bounds the chance of a sampling error above $\eta$ by $1/(N\eta^2)$. Summing the conditional bounds over labels and stages gives failure probability at most
+\[
+ \frac{ms}{N\eta^2}=\frac{ms}{3(m+1)(s+1)}\le\frac13 .
+\]
+The argument needs no assumption of independence between stages.
+
+\heading{5\quad Total unknown evolution time}
+Each shot costs $r_j(2T+h)$. Since $r_j\le2\cdot2^j$, the total cost satisfies
+\[
+ t_{\mathrm{tot}}=mN(2T+h)\sum_{j=0}^{s-1}r_j
+ \le6TmN\,2^s\le12TmN/\varepsilon.
+\]
+Substitution of $N$ and $K$ gives the bound on page~1. The full schedule is fixed before any measurement outcomes are known.
+
+\newpage
+\heading{6\quad Known controls and classical work}
+Every update adds a rational with denominator dividing $Nr_j$ and magnitude at most $K$. Thus on \emph{every} history $|y_a|\le sK$, and a common denominator obtained by multiplying the stage denominators has $O(s(\log N+s))$ bits. Accumulating the signs and updating the rational estimates takes polynomial time.
+
+Suppose each known exponential in an arm is approximated in operator norm within $\eta/(6r)$. One step of $A$ contains two such gates and one step of $B$ contains one. Telescoping the products of unitaries gives an error at most $\eta/2$ in $D_r$. Each of the two normalized traces in the readout has modulus at most one and changes by at most $\eta/2$. Thus the mean sign changes by at most $\eta$, as allowed on page~4.
+
+To implement $e^{-tY}$ for $t=T$ or $h$, put $L=\sum_a|y_a|\le msK$. Use $q$ first-order product steps of length $t/q$. The error is at most $(tL)^2/q$. Indeed, as functions of step length, both the exact exponential and the ordered product agree at zero through first order. Each second derivative has norm at most $L^2$ by the product rule and unitarity. Integrating twice and telescoping gives the bound.
+
+Take $q=\max(1,\lceil12r(tL)^2/\eta\rceil)$. This leaves half the gate tolerance for compiling $qm$ known Pauli rotations. Each reduces by basis changes and parity computation to one single-qubit rotation with $O(n)$ overhead. When $m>0$, synthesis to error $\eta/(12rqm)$ per rotation takes polynomial work [4]. The controlled swaps and controlled Pauli gates have linear size. All these costs are polynomial in $n,m,1/\varepsilon$ for fixed $T_0$. This proves the theorem. \hfill$\square$
+
+\heading{7\quad What was formalized}
+The Lean theorem \texttt{A52.fixed\_minimum} covers the Pauli construction, evolution, ancilla probability, adaptive binary sampling, error bound and total query time. Two further results, \texttt{A52.read\_stable} and \texttt{A52.robust}, control errors in the gates and the sign laws. The gate synthesis and bit-complexity arguments above are outside Lean.
+
+\heading{References}
+{\small
+[1] E.~Tang. \href{https://ewintang.com/blog/2025/04/22/open/}{Some open problems}, Question~4, 22 April 2025. See \href{https://openquantumproblems.com/p/A52}{A52}.\par
+[2] M.~Shin, J.~Lee and C.~Oh. \href{https://arxiv.org/abs/2604.27838v1}{Heisenberg-limited Hamiltonian learning without short-time control}, arXiv:2604.27838v1 (2026).\par
+[3] Y.~Zhang. \href{https://yuxuanzhang1995.github.io/assets/pdf/agentic/fixed-duration-hamiltonian-learning.pdf}{Heisenberg-scaling sparse Hamiltonian learning with a fixed minimum query duration}, version 1.0, 1 October 2026, pp.~3--5. Author's manuscript.\par
+[4] C.~M.~Dawson and M.~A.~Nielsen. \href{https://arxiv.org/abs/quant-ph/0505030}{The Solovay-Kitaev algorithm}, arXiv:quant-ph/0505030 (2005).\par}
+\end{document}
