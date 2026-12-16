@@ -6,7 +6,7 @@ A proposed solution to [Open Quantum Problems A52](https://openquantumproblems.c
 
 ## Theorem
 
-Let $H=\sum_{a=1}^m x_a\sigma_a$ on $n$ qubits, with known distinct nonidentity Pauli strings and $|x_a|\le1$. Given only forward evolution channels at times above a fixed $T_0\gt 0$ and ordinary known operations between queries, one can estimate **all** coefficients to additive error $\varepsilon$ with probability at least $2/3$. For $0<\varepsilon\le1$, choose
+Let $H=\sum_{a=1}^m x_a\sigma_a$ on $n$ qubits, with known distinct nonidentity Pauli strings and $|x_a|\le1$. Given only forward evolution channels at times above a fixed $T_0\gt 0$ and ordinary known operations between queries, one can estimate **all** coefficients to additive error $\varepsilon$ with probability at least $2/3$. For $\varepsilon\in(0,1]$, choose
 
 $$
 T=\lceil T_0\rceil+1,\quad K=64T(m+1)^2,\quad h=1/K.
