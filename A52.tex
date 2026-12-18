@@ -1,187 +1,358 @@
 \documentclass[12pt,letterpaper]{article}
-\usepackage[letterpaper,top=.99in,bottom=1in,left=1.02in,right=1.02in]{geometry}
+\usepackage[letterpaper,top=.98in,bottom=1.02in,left=1.02in,right=1.02in]{geometry}
 \usepackage{amsmath,amssymb,xcolor,hyperref}
 \definecolor{ink}{HTML}{152938}
 \definecolor{accent}{HTML}{006A68}
 \definecolor{shade}{HTML}{DAEFEC}
 \definecolor{soft}{HTML}{EAF0F3}
+\definecolor{slate}{HTML}{435E6A}
 \hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,
   pdftitle={Learning a Hamiltonian with two long query times},pdfauthor={Brett Kuprel, PhD}}
 \pagestyle{empty}
-\linespread{1.04}
+\linespread{1.03}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{7pt plus 1pt minus 1pt}
-\newcommand{\heading}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{18}{22}\selectfont #1\par}}
+\newcommand{\heading}[1]{\par\vspace{3pt}{\large\sffamily\bfseries\color{accent}#1}\par\nobreak}
 \newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\checks}[1]{\par\vfill{\color{slate}\footnotesize\noindent\lead{Lean}\enspace #1\par}}
 \newcommand{\oqm}{\href{https://openquantumproblems.com/p/A52}{Open Quantum Problems A52}}
 \newcommand{\E}{\mathbb E}
-\newcommand{\id}{\mathbf{1}}
 \newcommand{\tr}{\operatorname{Tr}}
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
-\newcommand{\known}[1]{\colorbox{soft}{\makebox[1.08in]{\strut $#1$}}}
-\newcommand{\query}[1]{\colorbox{shade}{\makebox[1.39in]{\strut\color{accent} $#1$}}}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\known}[1]{\colorbox{soft}{\makebox[.90in]{\strut $#1$}}}
+\newcommand{\query}[1]{\colorbox{shade}{\makebox[1.06in]{\strut\color{accent} $#1$}}}
+\newcommand{\bb}{B_{\!*}}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ph}{\Phi}
+\newcommand{\bit}{\mathsf{bit}}
+\newcommand{\gate}{\mathsf{gate}}
 \begin{document}
 \color{ink}
-\setlength{\abovedisplayskip}{7pt plus 2pt minus 1pt}
-\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
 \setlength{\abovedisplayshortskip}{3pt}
 \setlength{\belowdisplayshortskip}{4pt}
-{\sffamily\bfseries\fontsize{19}{23}\selectfont Learning a Hamiltonian with two long query times\par}
+\titleline{Learning a Hamiltonian with two long query times}
 {\sffamily\large Brett Kuprel, PhD\par}
-{\sffamily\color{accent}A proposed solution to \oqm\quad$\cdot$\quad 16 December 2026\par}
+{\sffamily\color{accent}\oqm\quad$\cdot$\quad Revised 17 December 2026\par}
 
-A lower bound on the duration of every experiment still allows two long experiments whose durations differ by a short interval. Their outputs can be compared without reversing the unknown dynamics. Repeating both experiments separately, with corrections based on the latest estimate, gives a signal proportional to the remaining error.
+Two long evolutions can reveal a short-time response. We compare their outputs using a controlled swap, repeat each compensated evolution separately, and update the compensation after each round of measurements. The proof below includes the finite gate sequence and the integer computations that adapt it to previous outcomes.
 
-\heading{1\quad Result}
-Let $H=\sum_{a=1}^m x_a\sigma_a$ on $n$ qubits. The $\sigma_a$ are known, distinct, nonidentity Pauli strings and $|x_a|\le1$. A query applies the channel of $e^{-itH}$ for a chosen $t\ge T_0$, where $T_0>0$ is fixed. Known operations, measurements and ancillas are allowed between queries. The identity coefficient is unobservable and set to zero.
-
-\lead{Theorem.} For $0<\varepsilon\le1$, one can estimate all $m$ coefficients to additive error $\varepsilon$ simultaneously with probability at least $2/3$. Choose
+\heading{Theorem 1\quad Known Pauli strings}
+Let $H=\sum_{a=1}^m x_a\sigma_a$ act on $n$ qubits. The Pauli strings $\sigma_a$ are known, distinct and nonidentity, with $|x_a|\le1$. The identity coefficient is fixed to zero. A query applies $\rho\mapsto U_t\rho U_t^\dagger$ with $U_t=e^{-itH}$ at any chosen $t\ge T_0>0$. We use fresh ancillas, ideal known gates from the fixed library on page~2 and computational basis measurements. Fix $0<\ee\le1$ and set
 \[
- T=\lceil T_0\rceil+1,\qquad M=m+1,\qquad K=64TM^2,\qquad h=1/K.
+ T=\lceil T_0\rceil+1,\quad M=m+1,\quad K=64TM^2,\quad h=1/K,\quad
+ s=\floor{\log_2(2/\ee)}.
 \]
-The only query times are $T$ and $T+h$, independent of $\varepsilon$. The total duration of all unknown evolutions, on every measurement history, is
+Only the two forward durations $T$ and $T+h$ are used. Both exceed $T_0$ and are independent of $\ee$. With $N=3M(s+1)(8K^2)^2$ shots per label per stage, the output obeys
 \[
- O\!\left(\frac{T^5 (m+1)^{10}\,[1+\log(1/\varepsilon)]}{\varepsilon}\right).
+ \Pr\bigl\{\,|x_a-\widehat x_a|\le\ee\ \text{for every }a\,\bigr\}\ \ge\ 2/3 .
 \]
-For fixed $T_0$ the known circuit and classical costs are polynomial in $n,m,1/\varepsilon$.
+There exist universal $c,d\in\mathbb N$ such that on \emph{every} history, including failures,
+\begin{align*}
+ t_{\rm tot}&\le\frac{12TmN}{\ee}
+ \le\frac{38\,654\,705\,664\,T^5 M^{10}}{\ee}\bigl(1+\log_2(2/\ee)\bigr),\\
+ C_{\bit}+C_{\gate}&\le c\,(n+m+T+2/\ee+1)^d .
+\end{align*}
+Here $t_{\rm tot}$ sums the durations of all unknown calls. The other two quantities count classical bit work and circuit operations in the model on pages~8--9.
 
-\lead{Application to A52.} The per-site bound in the question implies $|x_a|\le1$ because each string touches a site. Bounded degree gives $m=O(n)$. The result allows $\|H\|$ to grow with $n$ and supplies the requested inverse-precision dependence up to a logarithm. The polynomial in $n$ remains. The estimate is an asymptotic guarantee with large constants.
+\heading{Corollary 2\quad Per-site normalization}
+Suppose each site $i$ belongs to at most $\Delta$ strings and $\sum_{a:\,i\in\mathrm{supp}(\sigma_a)} |x_a|\le1$. Each string touches at least one site, so each $|x_a|\le1$. Counting incidences gives $m\le n\Delta$. Replacing $m$ by $n\Delta$ in the final bounds gives polynomial computation in $n,1/\ee$ for fixed $T_0,\Delta$, and evolution time $O_{T_0,\Delta}((n+1)^{10}\log(2/\ee)/\ee)$. This covers A52 even when $\|H\|$ grows with $n$.
 
-\heading{Relation to earlier work}
-Tang asks the long-time learning question in [1]. Shin, Lee and Oh [2] study minimum-duration queries for sparse Hamiltonians. Zhang [3, Eq.~(4)] uses two Choi states and a swap to obtain a coarse estimate in a globally normalized model with unknown labels. Here the labels are given. The key step is to compare two \emph{separately powered, compensated} evolutions at every scale. A direct bound on their relative product handles noncommuting errors.
+\heading{How the proof fits together}
+Pages~2--3 specify the learner and the measured sign. Page~4 isolates the signal from the current estimation error. Pages~5--6 bound the loss from finite gates. Page~7 proves simultaneous accuracy, and pages~8--9 account for computation on every branch.
+
+\checks{\lean{A52.paper_fixed_minimum}\quad \lean{A52.paper_local}\quad \lean{A52.stages_spec}}
 
 \newpage
-\heading{2\quad Two forward experiments}
-Use skew-Hermitian generators $P_a=-i\sigma_a$, $X=\sum_a x_aP_a=-iH$ and $Y=\sum_a y_aP_a$, where $y$ is the current estimate. Denote normalized trace by $\tau=2^{-n}\tr$. Then $\tau(P_a)=0$ and $\tau(P_a^\dagger P_b)=\delta_{ab}$. All norms of operators below are Euclidean operator norms.
+\titleline{The algorithm}
+The controller receives the integers $n,m,T,s$ and the table of Pauli strings. The real numbers $T_0$ and $\ee$ specify the requested experiment. They enter the controller only through $T$ and $s$. Here $T_0<T<T_0+2$. Taking powers in $s\le\log_2(2/\ee)<s+1$ gives $2^s\le 2/\ee$ and $2^{-s}\le\ee$.
 
-Prepare two independent maximally entangled pairs. On the system half of each, perform one of the following sequences $r$ times, reading left to right. The shaded green steps are the only oracle calls. The other steps use known $Y$.
+\heading{Registers and allowed operations}
+Use $P_a=-i\sigma_a$, $X=\sum_a x_a P_a$ and $Y=\sum_a y_a P_a$. Only the true evolution $U_t=e^{tX}$ depends on the unknown vector $x$. A numerical register $v_a$ in $[0,2D]$ represents $y_a=(v_a-D)/D$. Initialize every $v_a=D$. Before the first shot compute
+\[
+ R=2\cdot2^s,\quad D=8\cdot2^s,\quad \bb=96RK^2,\quad
+ q=2\bb(TM)^2,\quad L=6\bb qM .
+\]
+The known gates are Hadamard, $S=\mathrm{diag}(1,i)$, CNOT, controlled single-site Pauli gates (including identity), Fredkin, and the four exact gates
+\[
+ \ph(\theta)=\mathrm{diag}(e^{-i\theta},e^{i\theta}),\qquad
+ \theta\in\{1,-1,\sqrt{2},-\sqrt{2}\}\ \text{radians}.
+\]
+Pages~5--6 construct a list $C_t$ of these gates to approximate $e^{-tY}$ for $t=T,h$. The gate types and their maximum arity are fixed independently of all inputs.
 
+\heading{One stage}
+For $j=0,\ldots,s-1$ put $r=r_j=1+\floor{2^j/K}$. Keep the entire old vector $v$ fixed. For each $a$ take $N$ fresh shots of the experiment on page~3. Each arm starts with its own Bell pairs. Repeat its row $r$ times on the system halves, reading left to right.
 \begin{center}
 \setlength{\fboxsep}{4pt}
 \begin{tabular}{@{}l@{\quad}c@{\;}c@{\;}c@{\;}c@{\;}c@{}}
-$B$ & \known{e^{-TY}} & $\longrightarrow$ & \query{e^{TX}} & & \\
+Baseline & \known{C_T} & $\longrightarrow$ & \query{U_T} & & \\
 \noalign{\vskip5pt}
-$A$ & \known{e^{-TY}} & $\longrightarrow$ & \query{e^{(T+h)X}} & $\longrightarrow$ & \known{e^{-hY}}
+Extended & \known{C_T} & $\longrightarrow$ & \query{U_{T+h}} & $\longrightarrow$ & \known{C_h}
 \end{tabular}
 \end{center}
-With rightmost factors acting first, the one-step unitaries satisfy
+The two green $U$ boxes are the only unknown operations. In particular, $C_h$ is a known circuit. Let $k_a$ count the positive signs. Update all labels simultaneously using
 \[
- B=e^{TX}e^{-TY},\qquad A=e^{-hY}e^{(T+h)X}e^{-TY},\qquad
- AB^\dagger=e^{-hY}e^{hX}=:V.
+ v'_a=\min\!\left(2D,\ \floor{\frac{\max(0,v_aNr+2k_aKD-NKD)}{Nr}}\right).
+ \tag{1}
 \]
-The cancellation is exact. The product $AB^\dagger$ is used in the analysis alone.
+The subtraction in (1) saturates at zero, and the division is integer division. After $s$ stages write $D$ and the $m$ final indices in order. The decoded estimates are $\widehat x_a=(v_a-D)/D$. An empty label list requires no shots.
 
-\heading{The measured quantity}
-Write $|U\rangle=(U\otimes I)2^{-n/2}\sum_z |z,z\rangle$ for a Choi vector. Its inner product satisfies $\langle U|W\rangle=\tau(U^\dagger W)$. On $|B^r\rangle|A^r\rangle$ run a Hadamard test of the known unitary that swaps the two entire pairs and then acts by $P_a^\dagger$ on the first system. The ancilla controls only these known gates. The $+1$ probability is one quarter of the squared norm of
-\[
- |B^r\rangle|A^r\rangle+|P_a^\dagger A^r\rangle|B^r\rangle.
-\]
-Consequently, writing $D_r=A^r(B^r)^\dagger$, the mean sign is
-\begin{align*}
- u_a&=\operatorname{Re}\!\left[\tau((B^r)^\dagger P_a^\dagger A^r)\,
-                                  \tau((A^r)^\dagger B^r)\right]\\
-    &=\operatorname{Re}\!\left[\tau(P_a^\dagger D_r)\overline{\tau(D_r)}\right].
-\end{align*}
-Each unknown channel can carry an arbitrary global phase, which cancels from this product. Both arms need only ordinary channel access. If the oracle acts on a single fixed register, store the first arm in an ancilla by a known swap before using the register for the second arm.
-
-\lead{Why the order matters.} The two powered circuits produce $D_r$, which need not equal $V^r$. The next estimate controls the resulting error directly.
+\checks{\lean{A52.Plan.registers_eq}\quad \lean{A52.Plan.feedback_eq}\quad \lean{A52.Plan.output_read}}
 
 \newpage
-\heading{3\quad What repetition amplifies}
-Suppose $\max_a|x_a-y_a|\le d\le1$, where $d>0$. Set $R=X-Y$ and $Z=hR$. We have $\|R\|\le Md$, $\|X\|\le M$ and $\|Y\|\le 2M$. For every integer $r\ge1$ with $(r-1)d\le h$ and $rd\le2$, we claim
+\titleline{From two forward circuits to one sign}
+For a square matrix $Q$ of order $d_0$ let $\tau(Q)=\tr(Q)/d_0$. The Choi vector of a unitary $W$ on $n$ qubits is
 \[
- \boxed{\displaystyle |u_a-rh(x_a-y_a)|\le rhd/8.} \tag{1}
+ |W\rangle=(W\otimes I)\,2^{-n/2}\sum_z |z,z\rangle,\qquad
+ \langle W|V\rangle=\tau(W^\dagger V).
 \]
+We use matrix coordinates for this vector. Rows index system wires, columns index reference wires, and normalization is included in $\tau$. Applying a Hadamard and CNOT to each fresh pair prepares $|I\rangle$.
 
-\lead{One step.} The derivative of $e^{-tY}e^{tX}$ is $e^{-tY}R e^{tX}$, of norm $\|R\|$. Its distance from $R$ is at most $t(\|Y\|+\|X\|)\|R\|$ for $t\ge0$, by expanding the difference and using $\|e^{tX}-I\|\le t\|X\|$. Thus
+\heading{The two arms}
+Use independent preparations for the two rows on page~2. In matrix order, with the rightmost factor acting first, the compiled steps are
 \[
- \|V-I\|\le hMd,\qquad
- \alpha:=\|V-I-Z\|\le 3h^2 M^2d.
+ \widetilde B=e^{TX}C_T,\qquad
+ \widetilde A=C_h\,e^{(T+h)X}C_T.
 \]
-The same derivative estimate on $e^{tX}e^{-tY}$ gives $\|B-I\|\le TMd$. Since $A=VB$, we have $\|A-I\|\le (T+h)Md$. In particular,
-\[
- \beta:=\|AZB^\dagger-Z\|
- \le(\|A-I\|+\|B-I\|)\|Z\|\le 3Th M^2 d^2 .
-\]
+The first completed arm gives $|V\rangle$ with $V=\widetilde B^r$. The second gives $|W\rangle$ with $W=\widetilde A^r$. The references are untouched during the repetitions. Each compensation returns its scratch qubit to zero (page~5). Every forward call acts identically in both scratch sectors.
 
-\lead{Many steps.} Start with $D_0=I$. The exact recursion $D_{k+1}=AD_k B^\dagger$ implies
+\heading{The test qubit}
+Start a fresh test qubit at zero and apply a Hadamard. Controlled by this qubit, exchange the two system registers and the two references using $2n$ Fredkin gates. Next apply $\sigma_a$ to the first system under the same control, one site at a time. Apply $S$ and a final Hadamard to the test qubit. The phase $i$ from $S$ gives $i\sigma_a=P_a^\dagger$. The zero and one components are respectively
 \[
- D_{k+1}-I=A(D_k-I)B^\dagger+(V-I).
+ \psi_{\pm}=\tfrac12\bigl(|V\rangle|W\rangle
+                      \ \pm\ |P_a^\dagger W\rangle|V\rangle\bigr).
 \]
-Thus $\|D_r-I\|\le rhMd$. Subtracting the linear part, the new error $E_k=D_k-I-kZ$ satisfies
-\[
- E_{k+1}=AE_kB^\dagger+(V-I-Z)+k(AZB^\dagger-Z).
-\]
-Multiplication on either side by a unitary preserves the norm. Since $E_0=0$ and $k\le r-1$ in the recursion,
-\[
- \|E_r\|\le r\big(\alpha+(r-1)\beta\big).
-\]
-
-\lead{Readout.} Normalized trace obeys $|\tau(Q)|\le\|Q\|$. Since $\tau(P_a)=0$, we have $|\tau(P_a^\dagger D_r)|\le\|D_r-I\|$. Replacing $\overline{\tau(D_r)}$ by $1$ in the signal therefore costs at most $\|D_r-I\|^2$. The remaining term is
-\[
- \tau(P_a^\dagger D_r)=rh(x_a-y_a)+\tau(P_a^\dagger E_r)
-\]
-by Pauli orthogonality. Combining these estimates gives
+Measure zero as $+1$ and one as $-1$. The branch probabilities $\pi_\pm=\|\psi_\pm\|^2$ are nonnegative and sum to one. With $F=WV^\dagger$, the mean sign is
 \begin{align*}
- \frac{|u_a-rh(x_a-y_a)|}{rhd}
- &\le \frac{\|E_r\|+\|D_r-I\|^2}{rhd}\\
- &\le M^2\big(3h+3T(r-1)d+rhd\big)\\
- &\le 8TM^2h=1/8 .
+ \widetilde u_a&=\pi_+-\pi_-=
+ \operatorname{Re}\!\left[\tau(V^\dagger P_a^\dagger W)\,\tau(W^\dagger V)\right]\\
+ &=\operatorname{Re}\!\left[\tau(P_a^\dagger F)\,\overline{\tau(F)}\right].
+ \tag{2}
 \end{align*}
-This proves (1), including the initial stage $r=1$ with no prior estimate.
+Indeed, each of the two summands inside the parentheses has norm one. Subtracting the two squared norms leaves the real part of their inner product. The two Choi inner products factor, and cyclicity yields the last line.
+
+Multiplying any single unknown call by a unit scalar multiplies both components by the same scalar. Both weights are unchanged. This applies independently at every call, so the protocol uses only the specified channels. No inverse or controlled version of an unknown operation is required.
+
+\checks{\lean{A52.test_branches}\quad \lean{A52.Plan.readout_eq}\quad \lean{A52.Plan.channel_invariance}}
 
 \newpage
-\heading{4\quad The estimator and its success probability}
-Take an integer $s$ with $2^{-s}\le\varepsilon$ and $2^s\le2/\varepsilon$, for example $s=1+\lfloor\log_2(1/\varepsilon)\rfloor$. Start at $y=0$. Define a tolerance $\eta$ and a sample count $N$ per coefficient per stage by
+\titleline{Amplification without a commutation assumption}
+First analyze (2) with ideal controls. Write $u_a$ for that mean, and put
 \[
- \eta=h^2/8,\qquad N=3(m+1)(s+1)(8K^2)^2.
+ B=e^{TX}e^{-TY},\quad A=e^{-hY}e^{(T+h)X}e^{-TY},\quad
+ V_0=AB^\dagger=e^{-hY}e^{hX}.
 \]
-For each stage $j=0,\ldots,s-1$, perform the following operations.
-\begin{enumerate}
-\setlength{\itemsep}{3pt}
-\item Put $d=2^{-j}$ and $r=r_j=1+\lfloor 2^j/K\rfloor$.
-\item With $y$ fixed, collect $N$ independent signs from the two experiments on page~2 for each $a$. Denote their empirical mean by $z_a$.
-\item Update all coefficients simultaneously by $y_a\gets y_a+z_a/(rh)$.
-\end{enumerate}
+The two arms produce $F_r=A^r(B^r)^\dagger$. The single-step cancellation above does not imply $F_r=V_0^r$. We bound $F_r$ using its own recursion.
 
-\lead{Accuracy.} The schedule ensures $(r-1)d\le h<rd\le h+d\le2$. Hence $\eta\le rhd/8$. Allow an implementation error of at most $\eta$ in each mean sign. If the empirical means differ from the implemented means by at most $\eta$, equation (1) yields
+Suppose $|x_a-y_a|\le \rho=2^{-j}$ for all $a$. Put $Z=h(X-Y)$. Use the operator norm. Since $P_a$ is unitary, $\|X-Y\|\le M\rho$, $\|X\|\le M$ and $\|Y\|\le 2M$. The schedule gives $(r-1)\rho\le h\le r\rho\le2$. These inequalities follow by bounding the floor in $r=1+\lfloor 2^j/K\rfloor$. We will show
+\[
+ |u_a-rh(x_a-y_a)|\le rh\rho/8. \tag{3}
+\]
+
+\heading{One step}
+The derivative of $e^{-tY}e^{tX}$ is $e^{-tY}(X-Y)e^{tX}$, of norm $\|X-Y\|$. Its distance from $X-Y$ is at most $t(\|Y\|+\|X\|)\|X-Y\|$, using $\|e^{tX}-I\|\le t\|X\|$ for $t\ge0$. The mean value bound gives
+\[
+ \|V_0-I\|\le hM\rho,\qquad
+ \alpha=\|V_0-I-Z\|\le3h^2M^2\rho.
+\]
+The same argument gives $\|B-I\|\le TM\rho$. Since $A=V_0 B$, we obtain $\|A-I\|\le(T+h)M\rho$. Consequently
+\[
+ \beta=\|AZB^\dagger-Z\|\le(\|A-I\|+\|B-I\|)\|Z\|\le3ThM^2\rho^2.
+\]
+
+\heading{Repeated steps and readout}
+Start at $F_0=I$. The recursion $F_{k+1}=AF_kB^\dagger$ gives
+\[
+ F_{k+1}-I=A(F_k-I)B^\dagger+V_0-I.
+\]
+Induction gives $\|F_r-I\|\le rhM\rho$. Set $E_k=F_k-I-kZ$. Subtracting $(k+1)Z$ from the recursion yields
+\[
+ E_{k+1}=AE_kB^\dagger+(V_0-I-Z)+k(AZB^\dagger-Z).
+\]
+Since $k\le h/\rho$ for $k<r$, unitarity gives $\|E_r\|\le r(\alpha+h\beta/\rho)$. The Pauli identities $\tau(P_a)=0$ and $\tau(P_a^\dagger P_b)=\delta_{ab}$ give $\tau(P_a^\dagger F_r)=rh(x_a-y_a)+\tau(P_a^\dagger E_r)$. Replacing $\overline{\tau(F_r)}$ by $1$ in (2) costs at most $\|F_r-I\|^2$, since $|\tau(P_a^\dagger F_r)|=|\tau(P_a^\dagger(F_r-I))|\le\|F_r-I\|$ and $|\tau(F_r)-1|\le\|F_r-I\|$. Thus
+\[
+ \frac{|u_a-rh(x_a-y_a)|}{rh\rho}
+ \le\frac{\|E_r\|+\|F_r-I\|^2}{rh\rho}
+ \le hM^2(3+3T+r\rho)\le8ThM^2=\tfrac18 .
+\]
+
+\checks{\lean{A52.rel_linear}\quad \lean{A52.pair_linear}\quad \lean{A52.moment_error}\quad \lean{A52.bias}}
+
+\newpage
+\titleline{Synthesizing a Pauli rotation}
+We now construct the controls of page~2. For each label $a$ and $t=T,h$, the required factor of a single product step is $e^{-(t/q)y_aP_a}$. It suffices to approximate the signed angle $-ty_a/q$ by a sum of angles from the fixed library.
+
+\heading{A small angle with certified counts}
+Starting at $(a_0,b_0)=(1,0)$, make $L$ passes. In each pass replace $(a_i,b_i)$ by
+\[
+ (3a_i+4b_i,\ 2a_i+3b_i)\quad\text{if }a_i<L,
+\]
+and keep the pair otherwise. Write $(u,v)$ for the final pair. The recurrence preserves $a_i^2-2b_i^2=1$ and $0\le b_i\le a_i$. Before the threshold, $a_i$ increases by at least one and at most a factor of seven. Hence $L\le u\le7L$ and $v\le u$. In particular
+\[
+ \delta=u-v\sqrt2=\frac{1}{u+v\sqrt2},\qquad
+ 0<\delta\le 1/L,\qquad 2u\delta=1+\delta^2 .
+\]
+For a rational $z=c/e\in[0,2]$ with $e>0$, compute $k(z)=\floor{2uc/e}$ by integer division. Combining $uk(z)$ copies of $\ph(1)$ and $vk(z)$ copies of $\ph(-\sqrt2)$ gives the angle $k(z)\delta$. The rounding error satisfies
+\[
+ |k(z)\delta-z|\le\delta+z\delta^2\le 3/L,\qquad k(z)\le4u.
+\]
+
+\heading{Signed compensation and scratch reset}
+Take the word for $t/q$ and subtract the word for $tv_a/(Dq)$ by reversing the signs of the latter phases. Both arguments lie in $[0,2]$ since $t\le T\le q$ and $0\le v_a\le2D$. The resulting angle $\theta_a$ differs from $-ty_a/q$ by at most $6/L$. This uses at most $8u(u+v)\le16(7L)^2$ phase gates.
+
+More precisely, let $k_+=k(t/q)$ and $k_-=k(tv_a/(Dq))$. In matrix order the four runs have angles $1,-\sqrt2,-1,\sqrt2$ and lengths
+\[
+ uk_+,\quad vk_+,\quad uk_-,\quad vk_- .
+\]
+Their signed sum is $(k_+-k_-)\delta$. The receiver executes these diagonal gates in reverse order, which preserves the angle sum.
+
+Apply a Hadamard on the scratch qubit, the controlled string $\sigma_a$, then another Hadamard. On an arbitrary input column $w$ with scratch zero, the components are $\Pi_+w,\Pi_-w$ for $\Pi_\pm=(I\pm\sigma_a)/2$. Apply the phase gates and repeat the split. As $\sigma_a^2=I$, the result is
+\[
+ \bigl((e^{-i\theta_a}\Pi_++e^{i\theta_a}\Pi_-)w,0\bigr)
+ =\bigl(e^{\theta_aP_a}w,0\bigr).
+\]
+This calculation holds column by column with a reference register. Each split uses $n$ one-site controls and two Hadamards. No real angle calculation is needed by the controller.
+
+\checks{\lean{A52.pell_spec}\quad \lean{A52.ticks_error}\quad \lean{A52.Plan.angle_error}\quad \lean{A52.rotation_correct}}
+
+\newpage
+\titleline{From rotations to a bound on the measured sign}
+Write $G_a=-y_aP_a$ and $\tau_0=t/q$. Each $G_a$ is skew-Hermitian with $\|G_a\|\le1$. Let $W_a=e^{\theta_aP_a}$ be the compiled rotation from page~5. The controller emits
+\[
+ C_t=\left(\prod_{a=1}^{m} W_a\right)^q,\qquad t\in\{T,h\}.
+\]
+The product is in increasing label order as a matrix expression. The receiver executes its rightmost gate first. Since $\|P_a\|=1$, the angle error gives $\|W_a-e^{\tau_0G_a}\|\le 6/L$.
+
+\heading{First-order product estimate}
+For any skew-Hermitian $G$, the derivative argument on page~4 with $Y=0$ gives
+$\|e^{\tau_0G}-I-\tau_0G\|\le(\tau_0\|G\|)^2$. The ordered product $V$ of $k$ exact factors with generator sum $S$ similarly satisfies
+\[
+ \|V-I-\tau_0S\|\le(\tau_0 k)^2.
+\]
+For the induction step prepend $U=e^{\tau_0G}$, with $\|G\|\le1$. The new remainder is
+\[
+ (U-I-\tau_0G)+U(V-I-\tau_0 S)+(U-I)\tau_0 S .
+\]
+The norms sum to at most $\tau_0^2(1+k^2+k)\le\tau_0^2(k+1)^2$. The empty product starts the induction. With $k=m$ we have $S=-Y$. Thus the exact product and $e^{-\tau_0Y}$ have the same linear part, and their distance is at most $2(\tau_0 m)^2$ per cycle. The additional compilation error is at most $6m/L$ per cycle by telescoping products of unitaries. Telescoping again across $q$ cycles gives
+\[
+ \|C_t-e^{-tY}\|\le \frac{6qm}{L}+\frac{2(tm)^2}{q}\le \frac{2}{\bb}.
+ \tag{4}
+\]
+Indeed $L=6\bb qM$ and $q=2\bb(TM)^2$ make each term at most $1/\bb$.
+
+\heading{Effect on the readout}
+There are $r$ compensation blocks in the baseline arm and $2r$ in the extended arm. By (4), their combined operator error is at most $6r/\bb$. The relative product in (2) changes by at most the same amount. Both normalized traces in (2) have modulus at most one, and each changes by at most the error of the relative product. Since $r\le R$, the mean sign obeys
+\[
+ |\widetilde u_a-u_a|\le12r/\bb\le\eta,\qquad
+ \eta=\frac{1}{8K^2}=\frac{h^2}{8}.
+ \tag{5}
+\]
+This bound holds at every grid point, including those reached after large sampling errors.
+
+\checks{\lean{A52.product_bound}\quad \lean{A52.Plan.block_error}\quad \lean{A52.Plan.circuit_accuracy}}
+
+\newpage
+\titleline{The probability of simultaneous success}
+Label a complete history by the $smN$ bits $b_{jai}$, with a true bit for a positive sign. Write $v_j(b)$ for the state just before stage $j$. It depends only on earlier batches. Given that state, the controller makes a packet of three bit streams for each $a$. Decode and execute it as on page~3. Write $\pi_{ja}(\cdot\mid v_j)$ for the two squared norms of the final components.
+
+\heading{A distribution on the recorded bits}
+The probability of a complete history is
+\[
+ W_x(b)=\prod_{j=0}^{s-1}\prod_{a=1}^{m}\prod_{i=1}^{N}
+    \pi_{ja}(b_{jai}\mid v_j(b)).
+ \tag{6}
+\]
+Each fresh shot conditional on the old state uses the same program for its label. Its two weights are $(1\pm\widetilde u_a)/2$. Thus summing (6) over the last batch gives the weight of the preceding history. Induction gives $\sum_b W_x(b)=1$. More explicitly, expanding the binary sampling recursion at the first specified bit leaves just its matching branch. Repeating this over shots, labels and stages gives (6), including for histories of zero weight.
+
+\heading{A good batch halves the radius}
+Suppose the error at stage $j$ is at most $\rho=2^{-j}$ in every coordinate. Write $z_a=(2k_a-N)/N$. If $|z_a-\widetilde u_a|\le\eta$ for every $a$, (3) and (5) give
 \[
  \left|x_a-\left(y_a+\frac{z_a}{rh}\right)\right|
- \le d/8+2\eta/(rh)\le 3d/8\le d/2 .
+ \le \rho/8+2\eta/(rh)\le3\rho/8 ,
 \]
-The initial error is at most one. Induction gives final error at most $2^{-s}$ in every coefficient on the event that all the sampling errors meet their tolerances.
+since $h\le r\rho$. Equation (1) clips this candidate to $[-1,1]$ and rounds down on the grid. Clipping cannot increase the distance to $x_a$. Rounding costs at most $1/D\le\rho/8$. Hence the new error is at most $\rho/2$. Initially it is at most one.
 
-\lead{Confidence.} Conditional on any previous history, an average of $N$ fresh signs has variance at most $1/N$. Chebyshev's inequality bounds the chance of a sampling error above $\eta$ by $1/(N\eta^2)$. Summing the conditional bounds over labels and stages gives failure probability at most
+\heading{A bound uniform over the previous bits}
+For a sign of mean $\widetilde u_a$ the variance is $1-\widetilde u_a^2$. Conditional on the previous batches the empirical mean has variance at most $1/N$. Chebyshev's inequality gives at most $1/(N\eta^2)$ for exceeding tolerance. Starting within the radius, bound the remaining failure risk by one on a bad batch and use the next-stage bound on a good batch. Summing over labels and iterating from stage zero gives failure probability at most
 \[
- \frac{ms}{N\eta^2}=\frac{ms}{3(m+1)(s+1)}\le\frac13 .
+ \frac{ms}{N\eta^2}=\frac{ms}{3M(s+1)}\le\frac13 .
 \]
-The argument needs no assumption of independence between stages.
+Good batches give $2^{-s}\le\ee$ at the end. Therefore summing $W_x(b)$ over histories for which \emph{all} decoded estimates meet the target gives at least $2/3$.
 
-\heading{5\quad Total unknown evolution time}
-Each shot costs $r_j(2T+h)$. Since $r_j\le2\cdot2^j$, the total cost satisfies
-\[
- t_{\mathrm{tot}}=mN(2T+h)\sum_{j=0}^{s-1}r_j
- \le6TmN\,2^s\le12TmN/\varepsilon.
-\]
-Substitution of $N$ and $K$ gives the bound on page~1. The full schedule is fixed before any measurement outcomes are known.
+\checks{\lean{A52.Plan.joint_eq}\quad \lean{A52.Plan.move_near}\quad \lean{A52.Plan.accurate_of_precision}}
 
 \newpage
-\heading{6\quad Known controls and classical work}
-Every update adds a rational with denominator dividing $Nr_j$ and magnitude at most $K$. Thus on \emph{every} history $|y_a|\le sK$, and a common denominator obtained by multiplying the stage denominators has $O(s(\log N+s))$ bits. Accumulating the signs and updating the rational estimates takes polynomial time.
+\titleline{Computing the controls with bits}
+We count operations of an explicit unary controller. It receives the integers $n,m,T,s$ and a table with two bits per site per label, coding $I,X,Y,Z$ in that order. Each integer field is a string of ones followed by a zero. A counter is a stack of marks. The basic steps are testing for the end and advancing a cursor, pushing a mark, or a fixed bit or control operation. A read-only cursor can be retained for another scan. Writing an integer is charged by length. Work counters in the analysis never affect control flow.
 
-Suppose each known exponential in an arm is approximated in operator norm within $\eta/(6r)$. One step of $A$ contains two such gates and one step of $B$ contains one. Telescoping the products of unitaries gives an error at most $\eta/2$ in $D_r$. Each of the two normalized traces in the readout has modulus at most one and changes by at most $\eta/2$. Thus the mean sign changes by at most $\eta$, as allowed on page~4.
+\heading{Arithmetic on stacks}
+To add $y$ to $x$, scan $y$ and push one mark for each one read. Popping with saturation at zero implements subtraction. Each costs $2y+1$ steps. Multiplication repeats addition. For division by $y>0$, copy $x$ as loop fuel. Test whether $y-x$ saturates to zero, and if so subtract $y$ from $x$ and count one more quotient mark. Stop on a failed test or exhausted fuel. Clipping uses $\min(x,y)=x-(x-y)$ with saturated differences.
 
-To implement $e^{-tY}$ for $t=T$ or $h$, put $L=\sum_a|y_a|\le msK$. Use $q$ first-order product steps of length $t/q$. The error is at most $(tL)^2/q$. Indeed, as functions of step length, both the exact exponential and the ordered product agree at zero through first order. Each second derivative has norm at most $L^2$ by the product rule and unitarity. Integrating twice and telescoping gives the bound.
+For each of these operations the output plus one is at most $(x+1)(y+1)$ and the cost at most $8[(x+1)(y+1)]^2$. For division the subtraction loop costs at most $x(4x+5)+1$ before the initial copy and dispatch are included. The Boolean stack operations agree with these counter programs in both output and step count.
 
-Take $q=\max(1,\lceil12r(tL)^2/\eta\rceil)$. This leaves half the gate tolerance for compiling $qm$ known Pauli rotations. Each reduces by basis changes and parity computation to one single-qubit rotation with $O(n)$ overhead. When $m>0$, synthesis to error $\eta/(12rqm)$ per rotation takes polynomial work [4]. The controlled swaps and controlled Pauli gates have linear size. All these costs are polynomial in $n,m,1/\varepsilon$ for fixed $T_0$. This proves the theorem. \hfill$\square$
+For a formula with $\ell$ register leaves of value at most $J$, put $P=(J+1)^\ell$. Its output plus one is at most $P$ and its cost at most $(16\ell-10)P^2$. A leaf pays for a full copy. At a binary node multiply the two child size bounds. Each child cost uses at most its own coefficient times $P^2$, and the parent uses at most $8P^2+1$. This proves the bound by induction.
 
-\heading{7\quad What was formalized}
-The Lean theorem \texttt{A52.fixed\_minimum} covers the Pauli construction, evolution, ancilla probability, adaptive binary sampling, error bound and total query time. Two further results, \texttt{A52.read\_stable} and \texttt{A52.robust}, control errors in the gates and the sign laws. The gate synthesis and bit-complexity arguments above are outside Lean.
+\heading{Loading the registers}
+Repeated doubling computes $2^s$. The seven formulas for $K,N,R,D,\bb,q,L$, the loop body for the integer pair, the formula for $r_j$, the four phase counts and (1) have at most 64 leaves each. All their supplied registers are bounded by
+\[
+ J=128+n+m+T+s+K+N+R+2D+\bb+q+7L .
+\]
+This uses $k_a\le N$, $r_j\le R$, the cap in (1), and the intermediate integer bound on page~5. One formula therefore costs at most $A_*=16\cdot64\,(J+1)^{128}$. The integer-pair loop runs for exactly $L$ passes, including idle passes after the threshold is reached. Each pass costs at most $3A_*+2$. This accounts for the synthesis data without access to any real-valued input.
+
+\lead{Data flow.} The seven register values and the final integer pair used in the formulas equal the output of this initialization. Each stage computes the repetition count once. Its bit updates read the old array sequentially and write a separate array, so an updated coordinate cannot affect a later measurement in the same batch.
+
+\checks{\lean{A52.Counter.Stack.apply_eq}\quad \lean{A52.Counter.Expr.bound}\quad \lean{A52.Plan.setup_out}}
+
+\newpage
+\titleline{Worst-case resources}
+\heading{Gate count and command generation}
+Each rotation uses at most $g=2(n+2)+16(7L)^2$ gates. Each compensation block uses at most $qmg$. Allow both blocks in each step of either arm. A shot then has at most
+\[
+ G=8n+4+2R(2qmg+1)+(3n+3)
+\]
+operations. The $8n+4$ operations include $4n+3$ resets, $4n$ Bell preparation gates and one measurement. The last term counts the test. Forward calls count as operations as well as contributing to elapsed time. Hence $C_{\gate}\le smNG$.
+
+A command has two terminated unary fields, an opcode below 16 and an address at most $n$. Three streams carry the two arms and the test. Reading each stream pushes completed commands onto a stack, so the receiver executes in reverse list order. One transition processes each bit. The model charges two passes over the bits and $n+17$ further steps per operation for address checks and handling the stack, at most $3(n+17)G$ steps per shot.
+
+\heading{Polynomial computation}
+A rotation needs two sequential scans of $n$ sites, four formulas and emission of at most $g$ gates. Moving past its current estimate takes at most $2D+1$ cursor steps. Repeat the label scan $q$ times per block and charge every repetition in both arms. Selecting the test label costs at most a scan of the whole table. The fixed preparation and measurement have linear control cost in $n$.
+
+Each stage computes $r_j$ by doubling and integer division, generates $mN$ fresh shots, counts each label's signs in $3N+1$ steps and writes $m$ updates. Input, initialization of $v$, timing selection and the answer use two passes over their fields, budgeting $2D$ marks per output index. All these bounds are formed from constants, $n,m,T,2^s$ and $s$ by addition, multiplication and fixed powers. Since $s\le 2^s\le 2/\ee$, a single polynomial majorizes the total bit and gate cost, independently of the history.
+
+\heading{Unknown evolution time}
+The decoded commands in every shot at stage $j$ call $U_T$ exactly $r_j$ times followed by $r_j$ calls to $U_{T+h}$. Since $r_j\le 2\cdot2^j$ and $h\le T$,
+\[
+ t_{\rm tot}=mN(2T+h)\sum_{j=0}^{s-1}r_j
+ \le 6TmN\,2^s\le 12TmN/\ee .
+\]
+Substitute $N,K$, use $m\le M$ and $s\le\log_2(2/\ee)$, and obtain Theorem~1. \hfill$\square$
+
+\checks{\lean{A52.Plan.traffic_le}\quad \lean{A52.work_polynomial}\quad \lean{A52.Plan.elapsed_eq}}
+
+\newpage
+\titleline{Scope and verification}
+\heading{What the formal statement says}
+The \href{https://github.com/Kuprel/oqm-a52}{companion repository} contains the Lean 4 proof. Every Lean reference on pages~1--9 is checked against the dependencies of Corollary~2. In \texttt{A52/Paper.lean}, the polynomial constants are chosen before the cutoff, accuracy, system size and coefficient vector. Two definitions unpack the statement.
+
+\lead{Execution.} \lean{A52.Plan.execution} gives the duration selector, the registers calculated at startup and the received instructions. It proves that the receiver decodes the shot, the two scratch wires finish clean, and the sign law is invariant under arbitrary per-call phases. The theorem bounds the costs for every tape of bits.
+
+\lead{Accuracy.} \lean{A52.Plan.accurate} sums (6) over a finite history of $s$ batches. Each weight is evaluated from the compiled programs and each estimate from the decoded output. The proof shows nonnegativity, unit total mass and a simultaneous success mass of at least $2/3$. Computing this sum is part of the mathematical analysis. The learner processes only the outcomes it receives.
+
+Run \texttt{lake exe cache get} and \texttt{./verify.sh} in the package directory. The checks include the theorem types, their dependencies and kernel replay. The project pins Lean 4.33.0 and Mathlib v4.33.0. The axioms used are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\heading{Relation to the question}
+Tang [1] asks about learning with a minimum duration. Shin, Lee and Oh [2] analyze sparse Hamiltonians under a global norm bound. Zhang [3, Eq.~(4)] uses paired Choi states and a controlled swap for a short-time comparison with unknown support. Here the list is known. We power the two compensated arms separately at each stage and control their relative product directly, allowing extensive Hamiltonians.
+
+The result retains a system-size factor. It assumes fine timing, fresh ancillas and ideal known gates. Unknown support, a fixed clock grid and a size-independent inverse-precision prefactor remain outside the claim. The bit bound uses the model on pages~8--9. The constants are too large for a practical implementation.
 
 \heading{References}
 {\small
-[1] E.~Tang. \href{https://ewintang.com/blog/2025/04/22/open/}{Some open problems}, Question~4, 22 April 2025. See \href{https://openquantumproblems.com/p/A52}{A52}.\par
+[1] E.~Tang. \href{https://ewintang.com/blog/2025/04/22/open/}{Some open problems}, Question~4, 22 April 2025. See also \oqm.\par
 [2] M.~Shin, J.~Lee and C.~Oh. \href{https://arxiv.org/abs/2604.27838v1}{Heisenberg-limited Hamiltonian learning without short-time control}, arXiv:2604.27838v1 (2026).\par
-[3] Y.~Zhang. \href{https://yuxuanzhang1995.github.io/assets/pdf/agentic/fixed-duration-hamiltonian-learning.pdf}{Heisenberg-scaling sparse Hamiltonian learning with a fixed minimum query duration}, version 1.0, 1 October 2026, pp.~3--5. Author's manuscript.\par
-[4] C.~M.~Dawson and M.~A.~Nielsen. \href{https://arxiv.org/abs/quant-ph/0505030}{The Solovay-Kitaev algorithm}, arXiv:quant-ph/0505030 (2005).\par}
+[3] Y.~Zhang. \href{https://yuxuanzhang1995.github.io/assets/pdf/agentic/fixed-duration-hamiltonian-learning.pdf}{Heisenberg-scaling sparse Hamiltonian learning with a fixed minimum query duration}, author's manuscript, v1.0, 1 October 2026, pp.~3--5.\par}
 \end{document}

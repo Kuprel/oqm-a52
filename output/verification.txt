@@ -1,57 +1,67 @@
-A52 standalone project. Clean project build with cached dependencies.
-Lean 4.33.0 and Mathlib v4.33.0 (db584cd6d46c92f209a44c0f1c829460d327499d)
+A52. Clean project build with cached dependencies.
+Mathlib v4.33.0 (db584cd6d46c92f209a44c0f1c829460d327499d)
 
 $ ./verify.sh
 Lean (version 4.33.0, arm64-apple-darwin24.6.0, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)
-✔ [2341/2417] Built A52.Counters (2.2s)
-✔ [2469/2514] Built A52.Stacks (1.2s)
-✔ [2470/2514] Built A52.Basic (1.8s)
-✔ [2471/2514] Built A52.Arithmetic (1.5s)
-✔ [2472/2514] Built A52.Flow (2.2s)
-✔ [2473/2514] Built A52.Schedule (1.9s)
-✔ [2474/2514] Built A52.Repeat (1.0s)
-✔ [2475/2514] Built A52.Cost (1.8s)
-✔ [2476/2514] Built A52.Pulses (2.2s)
-✔ [2477/2514] Built A52.Readout (1.9s)
-✔ [2478/2514] Built A52.Probe (1.9s)
-✔ [2479/2514] Built A52.Plan (2.2s)
-✔ [2480/2514] Built A52.Frame (1.0s)
-✔ [2481/2514] Built A52.Signal (4.3s)
-✔ [2482/2514] Built A52.Sampling (2.2s)
-✔ [2483/2514] Built A52.Update (2.1s)
-✔ [2484/2514] Built A52.Pauli (2.9s)
-✔ [2485/2514] Built A52.Stability (2.0s)
-✔ [2486/2514] Built A52.Batch (1.8s)
-✔ [2487/2514] Built A52.Wires (2.7s)
-✔ [2488/2514] Built A52.Product (3.6s)
-✔ [2489/2514] Built A52.Learner (2.0s)
-✔ [2490/2514] Built A52.Rotation (1.8s)
-✔ [2491/2514] Built A52.Swap (2.1s)
-✔ [2492/2514] Built A52.Compiler (2.2s)
-✔ [2493/2514] Built A52.Arms (2.0s)
-✔ [2494/2514] Built A52.Interference (2.7s)
-✔ [2495/2514] Built A52.Shot (1.8s)
-✔ [2496/2514] Built A52.Channel (1.0s)
-✔ [2497/2514] Built A52.Grid (2.4s)
-✔ [2498/2514] Built A52.Tally (1.0s)
-✔ [2499/2514] Built A52.Adaptive (1.7s)
-✔ [2500/2514] Built A52.Registers (2.3s)
-✔ [2501/2514] Built A52.Formulas (2.3s)
-✔ [2502/2514] Built A52.Encoding (1.9s)
-✔ [2503/2514] Built A52.Transport (1.8s)
-✔ [2504/2514] Built A52.Streams (2.1s)
-✔ [2505/2514] Built A52.Controller (1.7s)
-✔ [2506/2514] Built A52.Resources (2.0s)
-✔ [2507/2514] Built A52.Compact (2.4s)
-✔ [2508/2514] Built A52.Precision (1.8s)
-✔ [2509/2514] Built A52.Polynomial (2.1s)
-✔ [2510/2514] Built A52.History (1.8s)
-✔ [2511/2514] Built A52.Implementation (1.9s)
-✔ [2512/2514] Built A52.Local (2.1s)
-ℹ [2513/2514] Built A52 (1.9s)
-info: A52.lean:96:0: 'A52.fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: A52.lean:97:0: 'A52.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
-Build completed successfully (2514 jobs).
+✔ [2468/2522] Built A52.Counters (5.4s)
+✔ [2469/2522] Built A52.Stacks (1.3s)
+✔ [2470/2522] Built A52.Arithmetic (1.6s)
+✔ [2471/2522] Built A52.Basic (6.2s)
+✔ [2472/2522] Built A52.Schedule (2.4s)
+✔ [2473/2522] Built A52.Flow (2.4s)
+✔ [2474/2522] Built A52.Cost (2.1s)
+✔ [2475/2522] Built A52.Repeat (2.3s)
+✔ [2476/2522] Built A52.Readout (2.2s)
+✔ [2477/2522] Built A52.Pulses (2.8s)
+✔ [2478/2522] Built A52.Probe (2.1s)
+✔ [2479/2522] Built A52.Frame (2.2s)
+✔ [2480/2522] Built A52.Signal (4.5s)
+✔ [2481/2522] Built A52.Plan (2.6s)
+✔ [2482/2522] Built A52.Sampling (2.7s)
+✔ [2483/2522] Built A52.Update (2.8s)
+✔ [2484/2522] Built A52.Pauli (3.9s)
+✔ [2485/2522] Built A52.Stability (2.5s)
+✔ [2486/2522] Built A52.Batch (2.4s)
+✔ [2487/2522] Built A52.Wires (3.3s)
+✔ [2488/2522] Built A52.Product (4.7s)
+✔ [2489/2522] Built A52.Learner (2.4s)
+✔ [2490/2522] Built A52.Rotation (2.4s)
+✔ [2491/2522] Built A52.Ideal (2.9s)
+✔ [2492/2522] Built A52.Compiler (3.3s)
+✔ [2493/2522] Built A52.Swap (3.4s)
+✔ [2494/2522] Built A52.Arms (3.2s)
+✔ [2495/2522] Built A52.Interference (4.8s)
+✔ [2496/2522] Built A52.Shot (15s)
+✔ [2497/2522] Built A52.Channel (10s)
+✔ [2498/2522] Built A52.Grid (10s)
+✔ [2499/2522] Built A52.Tally (6.5s)
+✔ [2500/2522] Built A52.Adaptive (2.8s)
+✔ [2501/2522] Built A52.Registers (3.2s)
+✔ [2502/2522] Built A52.Formulas (3.1s)
+✔ [2503/2522] Built A52.Encoding (3.1s)
+✔ [2504/2522] Built A52.Transport (2.7s)
+✔ [2505/2522] Built A52.Streams (2.6s)
+✔ [2506/2522] Built A52.Controller (2.1s)
+✔ [2507/2522] Built A52.Precision (2.3s)
+✔ [2508/2522] Built A52.Resources (2.3s)
+✔ [2509/2522] Built A52.History (2.4s)
+✔ [2510/2522] Built A52.Compact (2.8s)
+✔ [2511/2522] Built A52.Receiver (2.9s)
+✔ [2512/2522] Built A52.Polynomial (2.9s)
+✔ [2513/2522] Built A52.Transcript (2.6s)
+✔ [2514/2522] Built A52.Implementation (2.7s)
+✔ [2515/2522] Built A52.Interface (2.3s)
+✔ [2516/2522] Built A52.Local (2.5s)
+✔ [2517/2522] Built A52.Equations (2.0s)
+✔ [2518/2522] Built A52.Design (2.0s)
+✔ [2519/2522] Built A52.Paper (2.6s)
+✔ [2520/2522] Built A52.Catalogue (2.7s)
+ℹ [2521/2522] Built A52 (2.3s)
+info: A52.lean:20:0: 'A52.paper_fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: A52.lean:21:0: 'A52.paper_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: A52.lean:22:0: 'A52.catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2522 jobs).
+Diagnostic driver type-checked.
 def A52.run : {ι : Type} → [Fintype ι] → [DecidableEq ι] → A52.Op ι → ℝ → A52.Op ι :=
 fun {ι} [Fintype ι] [DecidableEq ι] X t => NormedSpace.exp (t • X)
 def A52.baseline : {ι : Type} → [Fintype ι] → [DecidableEq ι] → A52.Op ι → A52.Op ι → ℝ → Matrix ι ι ℂ :=
@@ -381,6 +391,246 @@ A52.local_fixed_minimum :
 'A52.Plan.channel_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'A52.implemented_fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'A52.local_fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+def A52.design : ℝ → ℝ → (m : ℕ) → A52.Plan m :=
+fun cut ε m => { T := ⌈cut⌉₊ + 1, s := A52.stages ε, positive := ⋯ }
+def A52.stages : ℝ → ℕ :=
+fun ε => ⌊Real.log (2 / ε) / Real.log 2⌋₊
+def A52.Plan.registers : {m : ℕ} → A52.Plan m → List ℕ × ℕ × ℕ :=
+fun {m} p =>
+  have M := m + 1;
+  have K := 64 * p.T * M ^ 2;
+  have N := 3 * M * (p.s + 1) * (8 * K ^ 2) ^ 2;
+  have R := 2 * 2 ^ p.s;
+  have D := 8 * 2 ^ p.s;
+  have B := 96 * R * K ^ 2;
+  have q := 2 * B * (p.T * M) ^ 2;
+  have L := 6 * B * q * M;
+  ([K, N, R, D, B, q, L], A52.pell L L)
+def A52.Plan.compiledMean : {m n : ℕ} → A52.Plan m → A52.Table n m → A52.Mat n → ℕ → A52.Counts m → Fin m → ℝ :=
+fun {m n} p w X j v a =>
+  have r := A52.reps p.K j;
+  have V := p.shortArm w v X ^ r;
+  have W := p.longArm w v X ^ r;
+  have F := W * star V;
+  (A52.tr (star (-Complex.I • A52.string (w a)) * F) * star (A52.tr F)).re
+'A52.Plan.registers_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.feedback_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.readout_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+def A52.Plan.packet : {m n : ℕ} → A52.Plan m → A52.Table n m → ℕ → A52.Counts m → Fin m → A52.Packet :=
+fun {m n} p w j v a => (p.source w j v a).send
+def A52.Packet.schedule : A52.Packet → ℕ → Option (List Bool) :=
+fun b n => do
+  let l ← A52.Serial.receive (A52.armToken n) b.first
+  let r ← A52.Serial.receive (A52.armToken n) b.second
+  pure (A52.calls l ++ A52.calls r)
+def A52.Plan.receiveState : {m n : ℕ} → A52.Plan m → A52.Mat n → A52.Packet → Option (A52.Both n × A52.Both n) :=
+fun {m n} p X b => do
+  let B ←
+    Option.map (fun gs => List.foldl (flip (p.applyInst X)) (A52.prepare n, 0) gs)
+        (A52.Serial.receive (A52.armToken n) b.first)
+  let A ←
+    Option.map (fun gs => List.foldl (flip (p.applyInst X)) (A52.prepare n, 0) gs)
+        (A52.Serial.receive (A52.armToken n) b.second)
+  Option.map (fun gs => List.foldl (flip A52.testAction) (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) B.1 A.1, 0) gs)
+      (A52.Serial.receive (A52.testToken n) b.test)
+def A52.Plan.prob : {m n : ℕ} → A52.Plan m → A52.Mat n → A52.Packet → Bool → ℝ :=
+fun {m n} p X b positive =>
+  match p.receiveState X b with
+  | none => 0
+  | some u => if positive = true then A52.zeroProb u else A52.oneProb u
+def A52.Plan.branch : {m n : ℕ} →
+  (p : A52.Plan m) → A52.Table n m → A52.Mat n → ℕ → A52.Counts m → A52.BatchBits m p.N → ℝ :=
+fun {m n} p w X j v b => ∏ a, ∏ r, p.prob X (p.packet w j v a) (b a r)
+def A52.Plan.joint : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → A52.Mat n → p.History p.s → ℝ :=
+fun {m n} p w X b => ∏ j, p.branch w X (↑j) (p.state w (p.extend b) ↑j) (b j)
+def A52.Plan.output : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → p.Tape → List Bool :=
+fun {m n} p w t => A52.Fields.encode (p.D :: List.ofFn (p.state w t p.s))
+def A52.Plan.estimate : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → p.History p.s → Fin m → ℝ :=
+fun {m n} p w b a =>
+  have xs := (A52.Fields.scan (p.output w (p.extend b)) 0).getD [];
+  (↑(xs.getD (↑a + 1) 0) - ↑(xs.getD 0 0)) / ↑(xs.getD 0 0)
+def A52.Plan.elapsed : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → p.Tape → ℝ :=
+fun {m n} p w t =>
+  ∑ j ∈ Finset.range p.s, ∑ a, ↑p.N * (List.map p.duration (((p.packet w j (p.state w t j) a).schedule n).getD [])).sum
+def A52.Plan.traffic : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → p.Tape → ℕ :=
+fun {m n} p w t =>
+  2 * p.ioLength w t + ∑ j ∈ Finset.range p.s, ∑ a, p.N * (2 * (p.packet w j (p.state w t j) a).size + 1)
+def A52.Plan.execution : {m n : ℕ} → A52.Plan m → A52.Table n m → ℝ → Prop :=
+fun {m n} p w cut =>
+  (fun a i => A52.Fields.label (A52.Fields.table w a i)) = w ∧
+    p.precompute.out = p.registers ∧
+      p.duration false = ↑p.T ∧
+        p.duration true = A52.gap (A52.scale p.T m) + ↑p.T ∧
+          (∀ (e : Bool), cut < p.duration e) ∧
+            (∀ j < p.s,
+                ∀ (v : A52.Counts m) (a : Fin m),
+                  have msg := p.packet w j v a;
+                  have c := (p.make w j v a).out;
+                  msg.read n = some c ∧
+                    msg.schedule n =
+                        some (List.replicate (A52.reps p.K j) false ++ List.replicate (A52.reps p.K j) true) ∧
+                      ∀ (X : A52.Mat n),
+                        p.receiveState X msg = some (p.finalState X c) ∧
+                          (p.play X c.first (A52.prepare n, 0)).2 = 0 ∧
+                            (p.play X c.second (A52.prepare n, 0)).2 = 0 ∧
+                              (∀ (f g : ℕ → ↥(unitary ℂ)), p.phasedMean X c f g = p.signMean X c) ∧
+                                (X ∈ skewAdjoint (A52.Mat n) →
+                                  p.prob X msg true - p.prob X msg false = p.compiledMean w X j v a)) ∧
+              (∀ (t : p.Tape) (j : ℕ) (a : Fin m),
+                  have v := p.state w t j a;
+                  have k := ∑ i, if t j a i = true then 1 else 0;
+                  have r := 1 + 2 ^ j / p.K;
+                  p.state w t (j + 1) a =
+                    min (2 * p.D) ((v * p.N * r + 2 * k * p.K * p.D - p.N * p.K * p.D) / (p.N * r))) ∧
+                ∀ (t : p.Tape),
+                  A52.Fields.scan (p.output w t) 0 = some (p.D :: List.ofFn (p.state w t p.s)) ∧
+                    p.traffic w t ≤ p.totalBits w t
+def A52.Plan.accurate : {m n : ℕ} → A52.Plan m → A52.Table n m → A52.Mat n → (Fin m → ℝ) → ℝ → Prop :=
+fun {m n} p w X x ε =>
+  (∀ (b : p.History p.s), 0 ≤ p.joint w X b) ∧
+    ∑ b, p.joint w X b = 1 ∧ 2 / 3 ≤ ∑ b, if ∀ (a : Fin m), |x a - p.estimate w b a| ≤ ε then p.joint w X b else 0
+A52.paper_fixed_minimum :
+  ∃ c d,
+    ∀ (cut ε : ℝ),
+      0 < cut →
+        0 < ε →
+          ε ≤ 1 →
+            ∀ (n m : ℕ) (labels : Fin m → (A52.register n).W) (hi : Function.Injective labels)
+              (hn : ∀ (a : Fin m), labels a ≠ (A52.register n).id),
+              have p := A52.design cut ε m;
+              have w := A52.words labels;
+              cut < ↑p.T ∧
+                ↑p.T < cut + 2 ∧
+                  1 / 2 ^ p.s ≤ ε ∧
+                    2 ^ p.s ≤ 2 / ε ∧
+                      p.execution w cut ∧
+                        (∀ (t : p.Tape),
+                            p.elapsed w t = A52.cost p.T m p.s ∧
+                              p.elapsed w t ≤ 12 * ↑p.T * ↑m * ↑p.N / ε ∧
+                                p.elapsed w t ≤
+                                    38654705664 * ↑p.T ^ 5 * (↑m + 1) ^ 10 * (1 + Real.log (2 / ε) / Real.log 2) / ε ∧
+                                  ↑(p.totalBits w t + p.totalGates w t) ≤ ↑c * (↑n + ↑m + ↑p.T + 2 / ε + 1) ^ d) ∧
+                          ∀ (x : Fin m → ℝ),
+                            (∀ (a : Fin m), |x a| ≤ 1) →
+                              p.accurate w (A52.gen (A52.pauliLabels (A52.register n) labels hi hn) x) x ε
+A52.paper_local :
+  ∃ c d,
+    ∀ (cut ε : ℝ),
+      0 < cut →
+        0 < ε →
+          ε ≤ 1 →
+            ∀ (n m Δ : ℕ) (labels : Fin m → (A52.register n).W) (hi : Function.Injective labels)
+              (hn : ∀ (a : Fin m), labels a ≠ (A52.register n).id),
+              (∀ (i : Fin n), (A52.touching labels i).card ≤ Δ) →
+                have p := A52.design cut ε m;
+                have w := A52.words labels;
+                m ≤ n * Δ ∧
+                  p.execution w cut ∧
+                    (∀ (t : p.Tape),
+                        p.elapsed w t ≤
+                            38654705664 * ↑p.T ^ 5 * (↑(n * Δ) + 1) ^ 10 * (1 + Real.log (2 / ε) / Real.log 2) / ε ∧
+                          ↑(p.totalBits w t + p.totalGates w t) ≤ ↑c * (↑n + ↑(n * Δ) + ↑p.T + 2 / ε + 1) ^ d) ∧
+                      ∀ (x : Fin m → ℝ),
+                        (∀ (i : Fin n), ∑ a ∈ A52.touching labels i, |x a| ≤ 1) →
+                          p.accurate w (A52.gen (A52.pauliLabels (A52.register n) labels hi hn) x) x ε
+A52.catalogue :
+  ∃ c d,
+    ∀ (cut ε : ℝ),
+      0 < cut →
+        0 < ε →
+          ε ≤ 1 →
+            ∀ (n m Δ : ℕ) (labels : Fin m → (A52.register n).W),
+              Function.Injective labels →
+                (∀ (a : Fin m), labels a ≠ (A52.register n).id) →
+                  (∀ (i : Fin n), (A52.touching labels i).card ≤ Δ) →
+                    have p := A52.design cut ε m;
+                    have w := A52.words labels;
+                    m ≤ n * Δ ∧
+                      p.T = ⌈cut⌉₊ + 1 ∧
+                        p.s = ⌊Real.log (2 / ε) / Real.log 2⌋₊ ∧
+                          p.K = 64 * p.T * (m + 1) ^ 2 ∧
+                            p.N = 3 * (m + 1) * (p.s + 1) * (8 * p.K ^ 2) ^ 2 ∧
+                              0 < p.K ∧
+                                0 < p.N ∧
+                                  0 < p.D ∧
+                                    p.duration false = ↑p.T ∧
+                                      p.duration true = 1 / ↑p.K + ↑p.T ∧
+                                        (∀ (e : Bool), cut < p.duration e) ∧
+                                          (∀ j < p.s,
+                                              ∀ (v : A52.Counts m) (a : Fin m),
+                                                have msg := p.packet w j v a;
+                                                have r := 2 ^ j / p.K + 1;
+                                                msg.schedule n =
+                                                    some (List.replicate r false ++ List.replicate r true) ∧
+                                                  ∀ (X : A52.Mat n),
+                                                    p.receiveState X msg = some (p.finalState X (p.make w j v a).out)) ∧
+                                            (∀ (t : p.Tape),
+                                                (p.state w t 0 = fun x => p.D) ∧
+                                                  A52.Fields.scan (p.output w t) 0 =
+                                                      some (p.D :: List.ofFn (p.state w t p.s)) ∧
+                                                    ∀ j < p.s,
+                                                      ∀ (a : Fin m),
+                                                        have v := p.state w t j a;
+                                                        have k := ∑ i, if t j a i = true then 1 else 0;
+                                                        have r := 1 + 2 ^ j / p.K;
+                                                        p.state w t (j + 1) a =
+                                                          min (2 * p.D)
+                                                            ((v * p.N * r + 2 * k * p.K * p.D - p.N * p.K * p.D) /
+                                                              (p.N * r))) ∧
+                                              (∀ (t : p.Tape),
+                                                  have bits :=
+                                                    p.startup n +
+                                                      ∑ j ∈ Finset.range p.s, (p.stage w j (p.state w t j) (t j)).steps;
+                                                  have gates :=
+                                                    ∑ j ∈ Finset.range p.s,
+                                                      ∑ a, p.N * (p.make w j (p.state w t j) a).out.size;
+                                                  have time :=
+                                                    ∑ j ∈ Finset.range p.s,
+                                                      ∑ a,
+                                                        ↑p.N *
+                                                          (List.map p.duration
+                                                              (((p.packet w j (p.state w t j) a).schedule n).getD
+                                                                [])).sum;
+                                                  p.traffic w t ≤ bits ∧
+                                                    time ≤
+                                                        38654705664 * ↑p.T ^ 5 * (↑(n * Δ) + 1) ^ 10 *
+                                                            (1 + Real.log (2 / ε) / Real.log 2) /
+                                                          ε ∧
+                                                      ↑(bits + gates) ≤ ↑c * (↑n + ↑(n * Δ) + ↑p.T + 2 / ε + 1) ^ d) ∧
+                                                ∀ (x : Fin m → ℝ),
+                                                  (∀ (i : Fin n), ∑ a ∈ A52.touching labels i, |x a| ≤ 1) →
+                                                    have X := ∑ a, x a • -Complex.I • A52.string (w a);
+                                                    have mass := fun b =>
+                                                      ∏ j,
+                                                        ∏ a,
+                                                          ∏ i,
+                                                            have msg := p.packet w (↑j) (p.state w (p.extend b) ↑j) a;
+                                                            (p.receiveState X msg).elim 0 fun u =>
+                                                              if b j a i = true then (A52.tr (star u.1 * u.1)).re
+                                                              else (A52.tr (star u.2 * u.2)).re;
+                                                    have answer := fun b a =>
+                                                      have xs := (A52.Fields.scan (p.output w (p.extend b)) 0).getD [];
+                                                      (↑(xs.getD (↑a + 1) 0) - ↑(xs.getD 0 0)) / ↑(xs.getD 0 0);
+                                                    (∀ (b : Fin p.s → Fin m → Fin p.N → Bool), 0 ≤ mass b) ∧
+                                                      ∑ b, mass b = 1 ∧
+                                                        2 / 3 ≤
+                                                          ∑ b,
+                                                            if ∀ (a : Fin m), |x a - answer b a| ≤ ε then mass b else 0
+'A52.Plan.packet_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.receive_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.scratch_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.prob_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.joint_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.output_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.estimate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.traffic_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.elapsed_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.stages_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.execution_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.accurate_of_precision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.paper_fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.paper_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
 auditing A52.Counters
 auditing A52.Stacks
 auditing A52.Arithmetic
@@ -425,16 +675,28 @@ auditing A52.Polynomial
 auditing A52.Implementation
 auditing A52.Local
 auditing A52.Channel
+auditing A52.Receiver
+auditing A52.Transcript
+auditing A52.Interface
+auditing A52.Equations
+auditing A52.Design
+auditing A52.Paper
+auditing A52.Catalogue
 auditing A52.Compact
+auditing A52.Ideal
 auditing A52
-Checked 1824 declarations in 46 modules.
+Checked 1944 declarations in 54 modules.
 replaying A52.Encoding
 replaying A52.Transport
+replaying A52.Receiver
 replaying A52.Arithmetic
 replaying A52.Counters
 replaying A52.Controller
 replaying A52.Probe
+replaying A52.Equations
+replaying A52.Transcript
 replaying A52.Polynomial
+replaying A52.Paper
 replaying A52.Pauli
 replaying A52.Arms
 replaying A52.Adaptive
@@ -448,6 +710,7 @@ replaying A52.Rotation
 replaying A52.Precision
 replaying A52.Swap
 replaying A52.Product
+replaying A52.Interface
 replaying A52.Grid
 replaying A52.Wires
 replaying A52.Interference
@@ -467,18 +730,61 @@ replaying A52.Compact
 replaying A52.Pulses
 replaying A52.Sampling
 replaying A52.Learner
+replaying A52.Design
 replaying A52.Stacks
 replaying A52.Shot
 replaying A52.Cost
 replaying A52.Resources
+replaying A52.Catalogue
+replaying A52.Ideal
 replaying A52.History
 replaying A52.Signal
 replaying A52
-Axiom audit and kernel replay passed for 46 modules.
+Lean 4.33.0
+Init declaration matches propext
+Init declaration matches Classical.choice
+Init declaration matches Quot.sound
+Project: 54 modules, 1944 declarations, 1158 theorems
+A52.paper_fixed_minimum: 33831 reachable constants, 24243 theorems, 7674 definitions
+  Axioms: #[propext, Classical.choice, Quot.sound]
+  Verified 49 dependencies from the circuit, feedback and cost proofs.
+  Checked names: #[A52.Plan.circuit, A52.Plan.compile, A52.Plan.applyInst, A52.Plan.finalState, A52.Plan.totalBits, A52.Plan.totalGates, A52.Plan.time_eq, A52.Plan.circuit_accuracy, A52.Plan.history_success, A52.Counter.Stack.applyOp, A52.work_polynomial, A52.product_bound, A52.ticks_error, A52.Plan.compile_correct, A52.Plan.compile_le, A52.Plan.block_error, A52.rotation_correct, A52.Plan.arm_correct, A52.test_branches, A52.prepare_eq, A52.Shot.receive_send, A52.Counter.Stack.apply_eq, A52.Plan.controller_eq, A52.Plan.work_le, A52.Plan.compiled_failure, A52.Plan.paths, A52.Plan.successProbability, A52.Plan.succeeds, A52.Plan.weight, A52.Plan.totalTime, A52.Plan.bits_le, A52.Plan.gates_le, A52.Plan.precompute_out, A52.Plan.both_outcomes, A52.Plan.channel_invariance, A52.Plan.scratch_clean, A52.Serial.execute_stream, A52.Plan.receive_packet, A52.Plan.packet_schedule, A52.Plan.prob_eq, A52.Plan.joint_eq, A52.Plan.estimate_eq, A52.Plan.output_read, A52.Plan.traffic_le, A52.Plan.elapsed_eq, A52.stages_spec, A52.Plan.registers_eq, A52.Plan.feedback_eq, A52.Plan.readout_eq]
+A52.paper_local: 33898 reachable constants, 24286 theorems, 7694 definitions
+  Axioms: #[propext, Classical.choice, Quot.sound]
+  Verified 49 dependencies from the circuit, feedback and cost proofs.
+Checked all 31 manuscript references against the proof of the corollary.
+A52.catalogue: 33900 reachable constants, 24288 theorems, 7694 definitions
+  Axioms: #[propext, Classical.choice, Quot.sound]
+  Verified 49 dependencies from the circuit, feedback and cost proofs.
+Generated recursion helpers outside replay: 43
+All project declarations, including generated code: 35131 reachable constants, 24864 theorems, 8253 definitions
+  Axioms: #[propext, Classical.choice, Quot.sound]
+All project theorem roots: 34634 reachable constants, 24853 theorems, 7852 definitions
+  Axioms: #[propext, Classical.choice, Quot.sound]
+No project theorem depends on partial or unsafe code.
+1901 safe project roots: 35088 reachable constants, 24864 theorems, 8210 definitions
+  Axioms: #[propext, Classical.choice, Quot.sound]
+Replaying in an empty kernel, trust level 0
+All axioms in the resulting kernel: #[propext, Classical.choice, Quot.sound]
+Replay verified every one of 35088 declarations.
+Axiom audit and kernel replay passed for 54 modules.
+
 $ uv run check_probe.py
-Installed 1 package in 5ms
+Installed 1 package in 6ms
 All 64 noncommuting probe checks passed.
+
 $ uv run check_implementation.py
+Installed 1 package in 1ms
 Passed 1,620 counter evaluations, an all-opcode round trip and two malformed streams.
 Replayed split and readout streams for all 20 one- and two-site words.
 Passed 6 plans, 108 phase words, 378 grid updates and 34 sign comparisons.
+Passed 10 adaptive paths, 140 stages and 428 updates at the sampling tolerance boundaries.
+
+$ uv run render.py --check
+Installed 5 packages in 28ms
+note: Running TeX ...
+note: Rerunning TeX because "A52.aux" changed ...
+note: Running xdvipdfmx ...
+note: Writing `<temporary directory>/A52.pdf` (107.2978515625 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+Checked 10 pages against A52.tex.

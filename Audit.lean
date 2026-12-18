@@ -115,6 +115,45 @@ import A52
 #print axioms A52.implemented_fixed_minimum
 #print axioms A52.local_fixed_minimum
 
+/- The paper theorem, from controller output to chronological execution. -/
+#print A52.design
+#print A52.stages
+#print A52.Plan.registers
+#print A52.Plan.compiledMean
+#print axioms A52.Plan.registers_eq
+#print axioms A52.Plan.feedback_eq
+#print axioms A52.Plan.readout_eq
+#print A52.Plan.packet
+#print A52.Packet.schedule
+#print A52.Plan.receiveState
+#print A52.Plan.prob
+#print A52.Plan.branch
+#print A52.Plan.joint
+#print A52.Plan.output
+#print A52.Plan.estimate
+#print A52.Plan.elapsed
+#print A52.Plan.traffic
+#print A52.Plan.execution
+#print A52.Plan.accurate
+#check A52.paper_fixed_minimum
+#check A52.paper_local
+#check A52.catalogue
+#print axioms A52.Plan.packet_schedule
+#print axioms A52.Plan.receive_packet
+#print axioms A52.Plan.scratch_clean
+#print axioms A52.Plan.prob_eq
+#print axioms A52.Plan.joint_eq
+#print axioms A52.Plan.output_read
+#print axioms A52.Plan.estimate_eq
+#print axioms A52.Plan.traffic_le
+#print axioms A52.Plan.elapsed_eq
+#print axioms A52.stages_spec
+#print axioms A52.Plan.execution_eq
+#print axioms A52.Plan.accurate_of_precision
+#print axioms A52.paper_fixed_minimum
+#print axioms A52.paper_local
+#print axioms A52.catalogue
+
 /- Scan all project declarations, including private and generated helpers,
 even if a public theorem does not use them. -/
 open Lean Elab Command in

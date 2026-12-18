@@ -1,4 +1,5 @@
 import A52.Compact
+import A52.Interface
 
 /- Machine-readable diagnostics. Large phase words are kept as run lengths.
 The optional Python check independently evaluates these words at high precision. -/
@@ -43,6 +44,14 @@ def checkSmall : IO Unit := do
   unless (Serial.receive (armToken 4) [true,false]).isNone &&
       (Serial.receive (armToken 4) [false,false]).isNone do
     throw (IO.userError "accepted malformed command")
+  unless c.send.schedule 4 == some [false,true,true,false] do
+    throw (IO.userError "chronological query order")
+  for k in [:32] do
+    let xs := [0,k,2*k,1,0]
+    unless Fields.scan (Fields.encode xs) 0 == some xs do
+      throw (IO.userError "unary output decoding")
+  unless (Fields.scan [true,true] 0).isNone do
+    throw (IO.userError "unterminated field")
   IO.println "small [1620,1,2]"
 
 /-- Export real command bits for the individual sites used in the matrix tests. -/
@@ -52,7 +61,27 @@ def showWire {n : ℕ} (w : Word n) : IO Unit := do
   let row := [(List.ofFn w).map Fin.val,serial c.send.first,serial c.send.test]
   IO.println s!"wire {row}"
 
-def main : IO Unit := do
+/-- Feed the compact compiler single registers from an adaptive numerical test.
+A request is m,T,s,j,v,k. No unknown coefficient or exact sign mean is sent. -/
+def adaptive : IO Unit := do
+  let input ← IO.getStdin
+  let output ← IO.getStdout
+  repeat
+    let line ← input.getLine
+    if line.isEmpty then break
+    let some [m,T,s,j,v,k] := (line.trimAscii.toString.splitOn " ").mapM String.toNat?
+      | throw (IO.userError "expected six natural numbers")
+    if ht : 1 ≤ T then
+      let p : Plan m := ⟨T,s,ht⟩
+      unless j < s && v ≤ 2*p.D && k ≤ p.N do throw (IO.userError "invalid register")
+      let f (r : Runs) := [r.one,r.negRoot,r.negOne,r.root]
+      let z := [reps p.K j,p.N,p.D,p.next j v k] ++ f (p.recipe true v) ++ f (p.recipe false v)
+      output.putStrLn s!"{z}"
+      output.flush
+    else throw (IO.userError "nonpositive duration")
+
+def main (args : List String) : IO Unit := do
+  if args == ["adaptive"] then return ← adaptive
   checkSmall
   for i in List.finRange 4 do
     showWire (n := 1) (fun _ => i)

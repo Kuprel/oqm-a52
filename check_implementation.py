@@ -172,6 +172,112 @@ def check_shot(words, streams, grid, phase, T, K, q, D, r, R):
     return len(labels)
 
 
+def ask_lean(proc, m, T, s, j, v, k):
+    proc.stdin.write(f"{m} {T} {s} {j} {v} {k}\n")
+    proc.stdin.flush()
+    return json.loads(proc.stdout.readline())
+
+
+def adaptive_path(proc, streams, words, numerators, cutoff, epsilon, side):
+    """Compare the paper's equations with Lean at the boundary of the good event."""
+    m = len(words)
+    T = -(-cutoff.numerator // cutoff.denominator) + 1
+    s = (2 // epsilon).bit_length() - 1
+    K, D, R = 64*T*(m+1)**2, 8*2**s, 2*2**s
+    B = 96*R*K**2
+    q = 2*B*(T*(m+1))**2
+    L = 6*B*q*(m+1)
+    N = 3*(m+1)*(s+1)*(8*K**2)**2
+    h, eta = mp.mpf(1)/K, mp.mpf(1)/(8*K**2)
+    assert cutoff < T < cutoff+2 and Fraction(1, 2**s) <= epsilon <= Fraction(2, 2**s)
+    assert all(sum(abs(a) for a, w in zip(numerators, words) if w[i]) <= 100
+               for i in range(len(words[0])))
+    x = [mp.mpf(a)/100 for a in numerators]
+    labels = [string(w) for w in words]
+    dim = labels[0].rows
+    X0 = generator(labels, x)
+    oracle = [mp.expm(t*X0) for t in (T, T+h)]
+    a, b = 1, 0
+    while a < L:
+        a, b = 3*a+4*b, 2*a+3*b
+    grid = [D]*m
+    duration = Fraction()
+    for j in range(s):
+        r = 1+2**j//K
+        duration += m*N*r*(2*T+Fraction(1,K))
+        y = [mp.mpf(v-D)/D for v in grid]
+        Y0 = generator(labels, y)
+        assert max(abs(u-v) for u, v in zip(x,y)) <= mp.mpf(2)**(-j)
+        cycles = [mp.eye(dim), mp.eye(dim)]
+        for word, v in zip(words, grid):
+            rr, NN, DD, _, *runs = ask_lean(proc, m, T, s, j, v, 0)
+            assert (rr, NN, DD) == (r, N, D) and len(runs) == 8
+            for i, t in enumerate((mp.mpf(T), h)):
+                times = runs[i*4:(i+1)*4]
+                # Independent integer evaluation of the two floors on page 5.
+                num, den = ((T,1), (1,K))[i]
+                pos = (2*a*num)//(den*q)
+                neg = (2*a*num*v)//(den*D*q)
+                assert times == [a*pos, b*pos, a*neg, b*neg]
+                phase = check_runs(times, v, a, b, D, t, q, L)
+                cycles[i] = cycles[i]*rotate(streams[word][0], word, phase)
+        compiled = [U**q for U in cycles]
+        ideal = [mp.expm(-t*Y0) for t in (T,h)]
+        for C, V in zip(compiled, ideal):
+            assert max(mp.svd(C-V, compute_uv=False)) <= mp.mpf(2)/B
+        # Global phases vary independently between arms and stages.
+        V = (mp.exp(mp.j*(j+1)/3)*oracle[0]*compiled[0])**r
+        W = (compiled[1]*mp.exp(-mp.j*(j+1)/7)*oracle[1]*compiled[0])**r
+        ideal_relative = (ideal[1]*oracle[1]*ideal[0])**r * ((oracle[0]*ideal[0])**r).H
+        nxt = []
+        for i, (word, P, v) in enumerate(zip(words, labels, grid)):
+            u = mp.re(tr(mp.j*P*ideal_relative)*mp.conj(tr(ideal_relative)))
+            assert abs(u-r*h*(x[i]-y[i])) <= r*h*mp.mpf(2)**(-j)/8
+            mu = readout(streams[word][1], word, W, V)
+            assert abs(u-mu) <= eta
+            # Use extreme integer counts still within the allowed tolerance.
+            sign = side if i % 2 == 0 else -side
+            raw = (1+mu+sign*eta)*N/2
+            k = min(N, max(0, int(mp.floor(raw) if sign > 0 else mp.ceil(raw))))
+            assert abs(mp.mpf(2*k-N)/N-mu) <= eta
+            new = ask_lean(proc, m, T, s, j, v, k)[3]
+            candidate = Fraction(v-D,D) + Fraction((2*k-N)*K,N*r)
+            expected = (1 + max(-1, min(1, candidate)))*D
+            assert new == expected.numerator//expected.denominator
+            assert abs(mp.mpf(new-D)/D-x[i]) <= mp.mpf(2)**(-j-1)
+            nxt.append(new)
+        grid = nxt
+    assert all(abs(Fraction(v-D,D)-Fraction(u,100)) <= epsilon
+               for v,u in zip(grid,numerators))
+    assert duration <= 12*T*m*N/epsilon <= 38654705664*T**5*(m+1)**10*(s+1)/epsilon
+    return s, s*m
+
+
+def check_adaptive(streams):
+    cases = [
+        (model(1), [100], Fraction(1,3), Fraction(1)),
+        (model(1), [-100], Fraction(1), Fraction(3,16384)),
+        (model(3), [20,-30,50], Fraction(7,4), Fraction(1,2**16)),
+        (model(3), [-10,30,59], Fraction(100), Fraction(3,2**24)),
+        (model(5), [30,-25,15,-25,35], Fraction(1), Fraction(7,2**18)),
+    ]
+    stages = updates = 0
+    with subprocess.Popen(
+        ["lake", "env", "lean", "--run", "CheckImplementation.lean", "adaptive"],
+        cwd=Path(__file__).resolve().parent,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+    ) as proc:
+        for args in cases:
+            for side in (-1, 1):
+                s, u = adaptive_path(proc, streams, *args, side)
+                stages += s
+                updates += u
+        proc.stdin.close()
+        assert proc.wait() == 0
+    print(f"Passed {2*len(cases)} adaptive paths, {stages} stages and {updates} updates at "
+          "the sampling tolerance boundaries.")
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Enable Python assertions for this diagnostic.")
@@ -219,6 +325,7 @@ def main():
         plans += 1
     assert (plans, words, updates, signs) == (6, 108, 378, 34)
     print(f"Passed {plans} plans, {words} phase words, {updates} grid updates and {signs} sign comparisons.")
+    check_adaptive(streams)
 
 
 if __name__ == "__main__":
