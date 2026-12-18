@@ -51,11 +51,11 @@ theorem bias (F : Labels ι J) (hx : ∀ a, |x a| ≤ 1) (hT : 1 ≤ T)
   exact hs
 
 /-- Measurement error and implementation error each get an independent tolerance. -/
-theorem halve (F : Labels ι J) (hx : ∀ a, |x a| ≤ 1) (hT : 1 ≤ T)
+theorem update_error (F : Labels ι J) (hx : ∀ a, |x a| ≤ 1) (hT : 1 ≤ T)
     (j : ℕ) (hy : Near x y (radius j)) (u z : J → ℝ)
     (hu : Near (means F x T j y) u (tol (scale T (Fintype.card J))))
     (hz : Near u z (tol (scale T (Fintype.card J)))) :
-    Near x (update (scale T (Fintype.card J)) j y z) (radius (j+1)) := by
+    Near x (update (scale T (Fintype.card J)) j y z) (3 * radius j / 8) := by
   let K := scale T (Fintype.card J)
   have hK : 0 < K := scale_pos hT _
   intro a
@@ -64,12 +64,22 @@ theorem halve (F : Labels ι J) (hx : ∀ a, |x a| ≤ 1) (hT : 1 ≤ T)
   have h1 : |means F x T j y a - u a| ≤ gain K j * radius j / 8 := (hu a).trans (tol_le hK j)
   have h2 : |u a - z a| ≤ gain K j * radius j / 8 := (hz a).trans (tol_le hK j)
   have hg := gain_pos hK j
-  rw [radius_succ]
   change |x a - (y a + z a / gain K j)| ≤ _
   rw [show x a - (y a + z a / gain K j) =
       (gain K j * (x a - y a) - z a) / gain K j by field_simp; ring,
     abs_div, abs_of_pos hg, div_le_iff₀ hg]
   rw [abs_le] at hb h1 h2 ⊢
   constructor <;> linarith
+
+/-- Contraction for the original unrounded update. -/
+theorem halve (F : Labels ι J) (hx : ∀ a, |x a| ≤ 1) (hT : 1 ≤ T)
+    (j : ℕ) (hy : Near x y (radius j)) (u z : J → ℝ)
+    (hu : Near (means F x T j y) u (tol (scale T (Fintype.card J))))
+    (hz : Near u z (tol (scale T (Fintype.card J)))) :
+    Near x (update (scale T (Fintype.card J)) j y z) (radius (j+1)) := by
+  intro a
+  exact (update_error F hx hT j hy u z hu hz a).trans (by
+    rw [radius_succ]
+    linarith [radius_pos j])
 
 end A52

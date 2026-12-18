@@ -1,75 +1,78 @@
 # Learning a Hamiltonian with two long query times
 
-**Brett Kuprel** · [Five-page paper](output/pdf/A52.pdf) · [Main Lean theorem](A52.lean) · [Verification script](verify.sh)
+**Brett Kuprel** · [Original paper](output/pdf/A52.pdf) · [Implementation addendum](output/pdf/A52-implementation.pdf) · [Lean proof guide](IMPLEMENTATION.md) · [Verification](verify.sh)
 
-A proposed solution to [Open Quantum Problems A52](https://openquantumproblems.com/p/A52), pending independent review. It addresses the catalogue's polynomial-in-system-size, inverse-precision target with a logarithmic factor. A precision bound with a prefactor independent of system size remains outside this result.
+[Open Quantum Problems A52](https://openquantumproblems.com/p/A52) lists the result as **Claimed solved** for a known list of Pauli strings with fine duration control. The [17 December review](https://github.com/jpbruneton/open_quantum_problems/issues/144#issuecomment-7814377055) covered the [original submission](https://github.com/Kuprel/oqm-a52/tree/87a3954d52072b2c22bd5ead85b138faefd6498e). The reviewer identified three gaps in its Lean coverage. The new proofs below address the circuit, the synthesis of known gates, and the classical bit cost. This extension has not been assessed for the catalogue's Lean verified badge.
 
-## Theorem
+## The result
 
-Let $H=\sum_{a=1}^m x_a\sigma_a$ on $n$ qubits, with known distinct nonidentity Pauli strings and $|x_a|\le1$. Given only forward evolution channels at times above a fixed $T_0\gt 0$ and ordinary known operations between queries, one can estimate **all** coefficients to additive error $\varepsilon$ with probability at least $2/3$. For $\varepsilon\in(0,1]$, choose
-
-$$
-T=\lceil T_0\rceil+1,\quad K=64T(m+1)^2,\quad h=1/K.
-$$
-
-The only unknown query durations are $T$ and $T+h$. They are independent of the target precision. The total unknown evolution time is
+Let $H=\sum_{a=1}^m x_a\sigma_a$ on $n$ qubits. The list of distinct nonidentity Pauli strings is known, and $|x_a|\le 1$. With probability at least $2/3$, the learner estimates **all** coefficients to additive error $\varepsilon$ simultaneously. For a fixed cutoff $T_0>0$ and $0<\varepsilon\le 1$, set
 
 $$
-O\left(T^5(m+1)^{10}\frac{1+\log(1/\varepsilon)}{\varepsilon}\right).
+T=\lceil T_0\rceil+1,\qquad K=64T(m+1)^2,\qquad h=1/K.
 $$
 
-The bound holds on every measurement history. The polynomial has large constants. This is an asymptotic result. A52's local interaction bound implies the coefficient bound above, and the known bounded-degree list has $m=O(n)$. The argument permits the global operator norm to grow with $n$.
+The only calls to the unknown channel are ordinary forward evolutions at $T$ and $T+h$. Both exceed the cutoff and are independent of the desired precision. For an integer $s$ with $2^{-s}\le\varepsilon$ and $2^s\le 2/\varepsilon$, take $N=3(m+1)(s+1)(8K^2)^2$ shots per label per stage. On **every** measurement history, including those on which estimation fails,
 
-## Protocol
+$$
+\begin{aligned}
+\text{total unknown evolution time} &\le 12TmN/\varepsilon,\\
+\text{classical bit steps}+\text{gate count} &\le c(n+m+T+2/\varepsilon+1)^d.
+\end{aligned}
+$$
 
-Set $X=-iH$, $Y=-i\sum_a y_a\sigma_a$ for the current estimate $y$, initially zero. One step of each arm is
+The constants $c,d$ are chosen before any of the inputs. The evolution bound is $O(T^5(m+1)^{10}(1+\log(1/\varepsilon))/\varepsilon)$. For the per-site normalization and degree bound $\Delta$ in A52, Lean derives $|x_a|\le 1$ and $m\le n\Delta$. This yields polynomial computation in $n,1/\varepsilon$ for fixed cutoff and degree.
+
+## Where to start in Lean
+
+| Statement | What it proves |
+| --- | --- |
+| [`A52.local_fixed_minimum`](A52/Local.lean) | The catalogue specialization with per-site normalization, bounded degree, simultaneous success and worst-case costs. |
+| [`A52.implemented_fixed_minimum`](A52/Implementation.lean) | The theorem for arbitrary known lists. It also gives the exact sequence of duration bits for every shot. |
+| [`A52.Plan.history_success`](A52/History.lean) | A finite probability distribution on complete measurement transcripts with success mass at least $2/3$. |
+| [`A52.fixed_minimum`](A52.lean) | The original ideal protocol, retained for comparison with the paper. |
+
+## How the learner works
+
+Let $X=-iH$ and $Y=-i\sum_a y_a\sigma_a$ for the current estimate $y$, initially zero. One ideal step of each arm is
 
 $$
 B=e^{TX}e^{-TY},\qquad A=e^{-hY}e^{(T+h)X}e^{-TY}.
 $$
 
-1. At stage $j$ repeat each arm separately $r=1+\lfloor 2^j/K\rfloor$ times on the system half of a maximally entangled pair.
-2. For each label, use a Hadamard test controlling a known swap of the two Choi registers followed by a known $i\sigma_a$ on the first output. The identity $AB^\dagger=e^{-hY}e^{hX}$ is used in the proof. The circuit needs only the two forward channels.
-3. Collect $N=3(m+1)(s+1)(8K^2)^2$ fresh signs per label and stage. With empirical means $z_a$, simultaneously update $y_a\gets y_a+z_a/(rh)$. Use $s=1+\lfloor\log_2(1/\varepsilon)\rfloor$ stages.
+Prepare Bell pairs independently for the two arms and repeat each step $r=1+\lfloor 2^j/K\rfloor$ times at stage $j$. The readout controls a swap of the two Choi registers and a known $i\sigma_a$ on one output. The unknown calls have no control or inverse option. The analysis uses $A^r(B^r)^\dagger$, which can differ from $(AB^\dagger)^r$ for noncommuting generators.
 
-The comparison involves $A^r(B^r)^\dagger$. This can differ from $(AB^\dagger)^r$. The key estimate bounds the difference from $I+rh(X-Y)$ via a two-sided recursion that works without commutativity. It keeps the mean sign within $rh2^{-j}/8$ of the scaled coefficient error whenever the current maximum error is at most $2^{-j}$. A fixed tolerance $h^2/8$ for each of the implementation and sampling errors then suffices to halve the error.
+The original paper's last page explains one implementation on paper. The extension proves the same guarantee with a **different implementation**. A direct integer construction compiles each known rotation from a finite gate alphabet that includes four exact diagonal phase gates at angles $\pm1,\pm\sqrt{2}$ radians. A clipped dyadic update uses only the measured sign counts. The [three-page addendum](output/pdf/A52-implementation.pdf) gives the circuit and error budget. The [proof guide](IMPLEMENTATION.md) specifies the cost model and connects each estimate to a Lean declaration.
 
-## Lean formalization
-
-[`A52.fixed_minimum`](A52.lean) quantifies over minimum durations and precisions, then all register sizes, injective lists of nonidentity Pauli labels, and coefficients in $[-1,1]$. It gives the two allowed durations, an explicit bound on the sum of query durations and failure probability at most $1/3$ at a radius no larger than $\varepsilon$.
-
-| Files | Contents |
-| --- | --- |
-| [Pauli](A52/Pauli.lean), [Frame](A52/Frame.lean) | The four single-qubit matrices, tensor construction, normalization and coefficient extraction. |
-| [Flow](A52/Flow.lean), [Repeat](A52/Repeat.lean) | Matrix exponentials, real derivatives, exact cancellation and noncommutative repetition. |
-| [Probe](A52/Probe.lean), [Readout](A52/Readout.lean) | The ancilla's squared-norm probability on tensor amplitudes and its trace expression. |
-| [Signal](A52/Signal.lean), [Stability](A52/Stability.lean) | Ideal signal bias and sensitivity to changes in the two unitaries. |
-| [Schedule](A52/Schedule.lean), [Update](A52/Update.lean) | Explicit constants, repetition schedule and robust one-stage contraction. |
-| [Sampling](A52/Sampling.lean), [Batch](A52/Batch.lean), [Learner](A52/Learner.lean) | Expectations over binary measurement branches, variance, sampling all labels and the adaptive guarantee `A52.robust`. |
-| [Cost](A52/Cost.lean), [Main theorem](A52.lean) | The duration sum, precision conversion and final guarantee with the physical sign probabilities. |
-
-The Lean model starts from the quantum channel's matrix exponential and the ancilla's Born rule. The sign distributions specify the law of the experiment. The learner receives samples and never reads an exact mean. [Page 5 of the paper](output/pdf/A52.pdf#page=5) gives the known-gate implementation and classical bit-complexity proofs. The compilation and bit-cost arguments are outside Lean. The two robustness results bound the errors needed there.
+The model assumes ideal known operations, fresh ancillas and precise selection of the two query durations. The bounds have very large constants. This result leaves open a size-independent inverse-precision prefactor, a coarse timing grid, unknown support and ancilla-free learning.
 
 ## Reproduce
 
-Lean **4.33.0** and Mathlib **v4.33.0** at [db584cd6d46c92f209a44c0f1c829460d327499d](https://github.com/leanprover-community/mathlib4/commit/db584cd6d46c92f209a44c0f1c829460d327499d) are pinned. From the project directory with Elan installed, run
+The project pins Lean **4.33.0** and Mathlib **v4.33.0** at [db584cd6](https://github.com/leanprover-community/mathlib4/commit/db584cd6d46c92f209a44c0f1c829460d327499d). With Elan installed, run these commands from the package directory.
 
 ```sh
 lake exe cache get
 ./verify.sh
 ```
 
-The script builds the project, runs [Audit.lean](Audit.lean), checks sixteen dependency reports for exactly `[propext, Classical.choice, Quot.sound]` and runs `lake env leanchecker -v A52`. The expected final line is
+The script builds the library, checks the endpoint axiom reports, audits every project declaration using [`Audit.lean`](Audit.lean), and replays each module with `leanchecker`. The audit rejects added axioms and dependencies outside `propext`, `Classical.choice` and `Quot.sound`. It fails if a module is missing from either pass. The final line should read
 
 ```text
-All sixteen dependency checks and the A52 kernel replay passed.
+Axiom audit and kernel replay passed for 46 modules.
 ```
 
-Two optional commands are independent of the proof.
+The [standalone verification log](output/implementation-standalone-verification.txt) records the local build, dependency checks, kernel replay and optional tests.
 
-- `uv run check_probe.py` performs 64 high-precision tests on noncommuting one- and two-qubit examples, including baseline durations 1 and 101. It constructs the two-register amplitudes, changes their global phases and compares the sign mean with the trace formula and error bound.
-- `uv run render.py` rebuilds the PDF from [A52.tex](A52.tex) with Tectonic installed.
+Optional diagnostics use [uv](https://docs.astral.sh/uv/). They are separate from the proof.
+
+- `uv run check_probe.py` checks 64 noncommuting examples for the ideal experiment.
+- `uv run check_implementation.py` runs [Lean diagnostics](CheckImplementation.lean) and checks arithmetic, command serialization, exact rational updates and high-precision matrix calculations using the compiler's actual phase multiplicities. A separate Python interpreter replays the serialized gate streams for all 20 Pauli words of length one or two. The large words are evaluated by powering. The finite-shot guarantee comes from the probability proof.
+- `uv run render_addendum.py` regenerates the PDF addendum. The original `uv run render.py` uses Tectonic to regenerate the [original manuscript](A52.tex).
 
 ## Context
 
 See [Tang, Question 4](https://ewintang.com/blog/2025/04/22/open/), [Shin, Lee and Oh](https://arxiv.org/abs/2604.27838v1) and [Zhang's October 2026 manuscript, especially equation (4)](https://yuxuanzhang1995.github.io/assets/pdf/agentic/fixed-duration-hamiltonian-learning.pdf). Zhang gives a related two-state comparison for coarse estimation in a globally normalized, unknown-support model. Here a known label list permits repeating the two compensated experiments throughout the refinement, with an explicit polynomial dependence on the number of terms and duration.
+
+## AI use
+
+OpenAI Codex developed the original argument and prepared the manuscript, Lean project, numerical tests and submission at the author's request. Codex also developed the implementation variant, wrote the new proofs, checks and addendum, and ran local verification. The [catalogue review](https://github.com/jpbruneton/open_quantum_problems/blob/main/docs/reviews/2026-12-17-literature-update.md#issue-144-a52-two-long-query-times-suffice-kuprel) concerns the original version.

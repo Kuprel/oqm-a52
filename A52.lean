@@ -1,3 +1,6 @@
+import A52.Local
+import A52.Channel
+import A52.Compact
 import A52.Stability
 import A52.Learner
 import A52.Pauli
@@ -6,6 +9,10 @@ import A52.Cost
 
 /-!
 Two fixed forward durations suffice for Hamiltonian learning.
+
+See A52.implemented_fixed_minimum in A52/Implementation.lean for the
+finite-gate protocol and uniform bit and gate bounds. The original
+ideal protocol and theorem are retained below.
 
 The two-arm experiment uses a maximally entangled pair in each arm.
 The only unknown operations are the exponentials of the true generator

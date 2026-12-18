@@ -1,0 +1,484 @@
+A52 standalone project. Clean project build with cached dependencies.
+Lean 4.33.0 and Mathlib v4.33.0 (db584cd6d46c92f209a44c0f1c829460d327499d)
+
+$ ./verify.sh
+Lean (version 4.33.0, arm64-apple-darwin24.6.0, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)
+✔ [2341/2417] Built A52.Counters (2.2s)
+✔ [2469/2514] Built A52.Stacks (1.2s)
+✔ [2470/2514] Built A52.Basic (1.8s)
+✔ [2471/2514] Built A52.Arithmetic (1.5s)
+✔ [2472/2514] Built A52.Flow (2.2s)
+✔ [2473/2514] Built A52.Schedule (1.9s)
+✔ [2474/2514] Built A52.Repeat (1.0s)
+✔ [2475/2514] Built A52.Cost (1.8s)
+✔ [2476/2514] Built A52.Pulses (2.2s)
+✔ [2477/2514] Built A52.Readout (1.9s)
+✔ [2478/2514] Built A52.Probe (1.9s)
+✔ [2479/2514] Built A52.Plan (2.2s)
+✔ [2480/2514] Built A52.Frame (1.0s)
+✔ [2481/2514] Built A52.Signal (4.3s)
+✔ [2482/2514] Built A52.Sampling (2.2s)
+✔ [2483/2514] Built A52.Update (2.1s)
+✔ [2484/2514] Built A52.Pauli (2.9s)
+✔ [2485/2514] Built A52.Stability (2.0s)
+✔ [2486/2514] Built A52.Batch (1.8s)
+✔ [2487/2514] Built A52.Wires (2.7s)
+✔ [2488/2514] Built A52.Product (3.6s)
+✔ [2489/2514] Built A52.Learner (2.0s)
+✔ [2490/2514] Built A52.Rotation (1.8s)
+✔ [2491/2514] Built A52.Swap (2.1s)
+✔ [2492/2514] Built A52.Compiler (2.2s)
+✔ [2493/2514] Built A52.Arms (2.0s)
+✔ [2494/2514] Built A52.Interference (2.7s)
+✔ [2495/2514] Built A52.Shot (1.8s)
+✔ [2496/2514] Built A52.Channel (1.0s)
+✔ [2497/2514] Built A52.Grid (2.4s)
+✔ [2498/2514] Built A52.Tally (1.0s)
+✔ [2499/2514] Built A52.Adaptive (1.7s)
+✔ [2500/2514] Built A52.Registers (2.3s)
+✔ [2501/2514] Built A52.Formulas (2.3s)
+✔ [2502/2514] Built A52.Encoding (1.9s)
+✔ [2503/2514] Built A52.Transport (1.8s)
+✔ [2504/2514] Built A52.Streams (2.1s)
+✔ [2505/2514] Built A52.Controller (1.7s)
+✔ [2506/2514] Built A52.Resources (2.0s)
+✔ [2507/2514] Built A52.Compact (2.4s)
+✔ [2508/2514] Built A52.Precision (1.8s)
+✔ [2509/2514] Built A52.Polynomial (2.1s)
+✔ [2510/2514] Built A52.History (1.8s)
+✔ [2511/2514] Built A52.Implementation (1.9s)
+✔ [2512/2514] Built A52.Local (2.1s)
+ℹ [2513/2514] Built A52 (1.9s)
+info: A52.lean:96:0: 'A52.fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: A52.lean:97:0: 'A52.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2514 jobs).
+def A52.run : {ι : Type} → [Fintype ι] → [DecidableEq ι] → A52.Op ι → ℝ → A52.Op ι :=
+fun {ι} [Fintype ι] [DecidableEq ι] X t => NormedSpace.exp (t • X)
+def A52.baseline : {ι : Type} → [Fintype ι] → [DecidableEq ι] → A52.Op ι → A52.Op ι → ℝ → Matrix ι ι ℂ :=
+fun {ι} [Fintype ι] [DecidableEq ι] X Y T => A52.run X T * A52.run (-Y) T
+def A52.extended : {ι : Type} → [Fintype ι] → [DecidableEq ι] → A52.Op ι → A52.Op ι → ℝ → ℝ → Matrix ι ι ℂ :=
+fun {ι} [Fintype ι] [DecidableEq ι] X Y T h => A52.run (-Y) h * A52.run X (h + T) * A52.run (-Y) T
+def A52.pair : {ι : Type} → [Fintype ι] → [DecidableEq ι] → A52.Op ι → A52.Op ι → ℕ → Matrix ι ι ℂ :=
+fun {ι} [Fintype ι] [DecidableEq ι] A B r => A ^ r * star (B ^ r)
+def A52.gen : {ι : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] →
+      {J : Type} → [Fintype J] → [inst_3 : DecidableEq J] → A52.Labels ι J → (J → ℝ) → A52.Op ι :=
+fun {ι} [Fintype ι] [DecidableEq ι] {J} [Fintype J] [DecidableEq J] F x => ∑ j, x j • F.P j
+def A52.spin : Fin 4 → A52.Op (Fin 2) :=
+![!![1, 0; 0, 1], !![0, 1; 1, 0], !![0, -Complex.I; Complex.I, 0], !![1, 0; 0, -1]]
+def A52.pauliLabels : (U : A52.System) →
+  {J : Type} →
+    [inst : DecidableEq J] → (w : J → U.W) → Function.Injective w → (∀ (a : J), w a ≠ U.id) → A52.Labels U.H J :=
+fun U {J} [DecidableEq J] w hinj hid =>
+  { P := fun a => -Complex.I • U.P (w a), skew := ⋯, bounded := ⋯, traceless := ⋯, orth := ⋯ }
+def A52.plusProb : {ι : Type} → [Fintype ι] → A52.Op ι → A52.Op ι → ℝ :=
+fun {ι} [Fintype ι] X Y => (A52.tr (star (X + Y) * (X + Y))).re / 4
+def A52.physical : {ι J : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] → [Fintype J] → [inst_3 : DecidableEq J] → A52.Labels ι J → (J → ℝ) → ℕ → A52.Oracle J :=
+fun {ι J} [Fintype ι] [DecidableEq ι] [Fintype J] [DecidableEq J] F x T j y a =>
+  have K := A52.scale T (Fintype.card J);
+  have A := A52.extended (A52.gen F x) (A52.gen F y) (↑T) (A52.gap K) ^ A52.reps K j;
+  have B := A52.baseline (A52.gen F x) (A52.gen F y) ↑T ^ A52.reps K j;
+  2 *
+      A52.plusProb (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) B A)
+        (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (star (F.P a) * A) B) -
+    1
+def A52.signs : ℝ → ℕ → (ℝ → ℝ) → ℝ :=
+fun u x x_1 => Nat.brecOn (motive := fun x => (ℝ → ℝ) → ℝ) x (A52.signs._f u) x_1
+def A52.average : ℝ → ℕ → (ℝ → ℝ) → ℝ :=
+fun u n f => A52.signs u n fun t => f (t / ↑n)
+def A52.batch : {J : Type} → [DecidableEq J] → (J → ℝ) → ℕ → ((J → ℝ) → ℝ) → List J → (J → ℝ) → ℝ :=
+fun {J} [DecidableEq J] u n f x x_1 => List.brecOn (motive := fun x => (J → ℝ) → ℝ) x (A52.batch._f u n f) x_1
+def A52.update : {J : Type} → ℕ → ℕ → (J → ℝ) → (J → ℝ) → J → ℝ :=
+fun {J} K j y z a => y a + z a / A52.gain K j
+def A52.learn : {J : Type} →
+  [Fintype J] → [DecidableEq J] → ℕ → ℕ → A52.Oracle J → ((J → ℝ) → ℝ) → ℕ → ℕ → (J → ℝ) → ℝ :=
+fun {J} [Fintype J] [DecidableEq J] K n u loss x x_1 x_2 =>
+  Nat.brecOn (motive := fun x => ℕ → (J → ℝ) → ℝ) x (A52.learn._f K n u loss) x_1 x_2
+def A52.miss : {J : Type} → (J → ℝ) → ℕ → (J → ℝ) → ℝ :=
+fun {J} x s y => if A52.Near x y (A52.radius s) then 0 else 1
+def A52.risk : {ι J : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] → [Fintype J] → [inst_3 : DecidableEq J] → A52.Labels ι J → (J → ℝ) → ℕ → ℕ → ℝ :=
+fun {ι J} [Fintype ι] [DecidableEq ι] [Fintype J] [DecidableEq J] F x T s =>
+  have m := Fintype.card J;
+  have K := A52.scale T m;
+  A52.learn K (A52.shots K m s) (A52.physical F x T) (A52.miss x s) s 0 0
+def A52.scale : ℕ → ℕ → ℕ :=
+fun T m => 64 * T * (m + 1) ^ 2
+def A52.gap : ℕ → ℝ :=
+fun K => 1 / ↑K
+def A52.reps : ℕ → ℕ → ℕ :=
+fun K j => 2 ^ j / K + 1
+def A52.shots : ℕ → ℕ → ℕ → ℕ :=
+fun K m s => 3 * (m + 1) * (s + 1) * (8 * K ^ 2) ^ 2
+def A52.cost : ℕ → ℕ → ℕ → ℝ :=
+fun T m s =>
+  have K := A52.scale T m;
+  ↑m * ↑(A52.shots K m s) * (↑T + (A52.gap K + ↑T)) * ∑ j ∈ Finset.range s, ↑(A52.reps K j)
+A52.robust {J : Type} [Fintype J] [DecidableEq J] {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {T : ℕ}
+  {x : J → ℝ} {u : A52.Oracle J} (F : A52.Labels ι J) (hx : ∀ (a : J), |x a| ≤ 1) (hT : 1 ≤ T) (s : ℕ)
+  (hu : ∀ (j : ℕ) (y : J → ℝ) (a : J), |u j y a| ≤ 1)
+  (he : ∀ (j : ℕ) (y : J → ℝ), A52.Near (A52.means F x T j y) (u j y) (A52.tol (A52.scale T (Fintype.card J)))) :
+  have m := Fintype.card J;
+  have K := A52.scale T m;
+  A52.learn K (A52.shots K m s) u (A52.miss x s) s 0 0 ≤ 1 / 3
+A52.fixed_minimum (cut ε : ℝ) (hcut : 0 < cut) (he : 0 < ε) (he' : ε ≤ 1) :
+  ∃ T s,
+    1 ≤ T ∧
+      cut < ↑T ∧
+        ↑T < cut + 2 ∧
+          A52.radius s ≤ ε ∧
+            2 ^ s ≤ 2 / ε ∧
+              ∀ (n m : ℕ),
+                cut < A52.gap (A52.scale T m) + ↑T ∧
+                  A52.cost T m s ≤ 12 * ↑T * ↑m * ↑(A52.shots (A52.scale T m) m s) / ε ∧
+                    ∀ (w : Fin m → (A52.register n).W) (hinj : Function.Injective w)
+                      (hid : ∀ (a : Fin m), w a ≠ (A52.register n).id) (x : Fin m → ℝ),
+                      (∀ (a : Fin m), |x a| ≤ 1) → A52.risk (A52.pauliLabels (A52.register n) w hinj hid) x T s ≤ 1 / 3
+'A52.rel_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.pair_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.moment_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.signal_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.halve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.signs_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.learn_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.read_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.born' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.physical_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.failure_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+inductive A52.Gate : ℕ → Type
+number of parameters: 1
+constructors:
+A52.Gate.had : {n : ℕ} → A52.Gate n
+A52.Gate.ctrl : {n : ℕ} → Fin n → Fin 4 → A52.Gate n
+A52.Gate.phase : {n : ℕ} → A52.Phase → A52.Gate n
+inductive A52.Phase : Type
+number of parameters: 0
+constructors:
+A52.Phase.one : A52.Phase
+A52.Phase.negOne : A52.Phase
+A52.Phase.root : A52.Phase
+A52.Phase.negRoot : A52.Phase
+inductive A52.Instruction : ℕ → Type
+number of parameters: 1
+constructors:
+A52.Instruction.known : {n : ℕ} → A52.Gate n → A52.Instruction n
+A52.Instruction.forward : {n : ℕ} → Bool → A52.Instruction n
+inductive A52.TestGate : ℕ → Type
+number of parameters: 1
+constructors:
+A52.TestGate.had : {n : ℕ} → A52.TestGate n
+A52.TestGate.s : {n : ℕ} → A52.TestGate n
+A52.TestGate.row : {n : ℕ} → Fin n → A52.TestGate n
+A52.TestGate.col : {n : ℕ} → Fin n → A52.TestGate n
+A52.TestGate.ctrl : {n : ℕ} → Fin n → Fin 4 → A52.TestGate n
+def A52.Plan.compile : {n m : ℕ} → A52.Plan m → A52.Table n m → Bool → A52.Counts m → List (A52.Gate n) :=
+fun {n m} p w long v => A52.repeatList p.q (p.cycleGates w long v)
+def A52.Plan.applyInst : {n m : ℕ} →
+  A52.Plan m → A52.Mat n → A52.Instruction n → A52.Mat n × A52.Mat n → A52.Mat n × A52.Mat n :=
+fun {n m} p X x x_1 =>
+  match x, x_1 with
+  | A52.Instruction.known g, u => A52.onWire g u
+  | A52.Instruction.forward e, u =>
+    have U := A52.run X (p.duration e);
+    (U * u.1, U * u.2)
+def A52.Plan.circuit : {n m : ℕ} → A52.Plan m → A52.Table n m → ℕ → A52.Counts m → Fin m → A52.Shot n :=
+fun {n m} p w j v a => { first := p.armCode w v j false, second := p.armCode w v j true, test := A52.testCode (w a) }
+def A52.Plan.finalState : {n m : ℕ} → A52.Plan m → A52.Mat n → A52.Shot n → A52.Both n × A52.Both n :=
+fun {n m} p X c =>
+  have B := p.play X c.first (A52.prepare n, 0);
+  have A := p.play X c.second (A52.prepare n, 0);
+  A52.testPlay c.test (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) B.1 A.1, 0)
+def A52.Plan.signMean : {n m : ℕ} → A52.Plan m → A52.Mat n → A52.Shot n → ℝ :=
+fun {n m} p X c => 2 * A52.zeroProb (p.finalState X c) - 1
+def A52.Plan.next : {m : ℕ} → A52.Plan m → ℕ → ℕ → ℕ → ℕ :=
+fun {m} p j v k =>
+  have c := p.N * A52.reps p.K j;
+  p.cap ((p.cap v * c + 2 * k * p.K * p.D - p.N * p.K * p.D) / c)
+def A52.Shot.send : {n : ℕ} → A52.Shot n → A52.Packet :=
+fun {n} c =>
+  { first := A52.Serial.send A52.Instruction.token c.first, second := A52.Serial.send A52.Instruction.token c.second,
+    test := A52.Serial.send A52.TestGate.token c.test }
+def A52.Packet.read : A52.Packet → (n : ℕ) → Option (A52.Shot n) :=
+fun b n => do
+  let u ← A52.Serial.receive (A52.armToken n) b.first
+  let v ← A52.Serial.receive (A52.armToken n) b.second
+  let t ← A52.Serial.receive (A52.testToken n) b.test
+  pure { first := u.reverse, second := v.reverse, test := t.reverse }
+def A52.Counter.Expr.onBits : A52.Counter.Expr → A52.Counter.Run A52.Counter.Stack.Bits :=
+fun x => A52.Counter.Expr.brecOn x A52.Counter.Expr.onBits._f
+def A52.Counter.Stack.applyOp : A52.Counter.Op →
+  A52.Counter.Stack.Bits → A52.Counter.Stack.Bits → A52.Counter.Run A52.Counter.Stack.Bits :=
+fun x x_1 x_2 =>
+  match x, x_1, x_2 with
+  | A52.Counter.Op.plus, x, y => A52.Counter.Stack.pushAll x y
+  | A52.Counter.Op.minus, x, y => A52.Counter.Stack.popAll x y
+  | A52.Counter.Op.times, x, y => A52.Counter.Stack.repeated y x
+  | A52.Counter.Op.quot, x, y => A52.Counter.Stack.quotient x y
+  | A52.Counter.Op.cap, x, y =>
+    have a := A52.Counter.Stack.popAll x y;
+    have b := A52.Counter.Stack.popAll x a.out;
+    { out := b.out, steps := a.steps + b.steps }
+def A52.Plan.precompute : {m : ℕ} → A52.Plan m → A52.Counter.Run (List ℕ × ℕ × ℕ) :=
+fun {m} p =>
+  have sizes := p.setup;
+  have L := sizes.out.getD 6 0;
+  have ab := A52.Counter.pellProgram L L;
+  { out := (sizes.out, ab.out), steps := (A52.Counter.doubleLoop p.s).steps + sizes.steps + ab.steps }
+def A52.Plan.buildShot : {m n : ℕ} →
+  A52.Plan m → A52.Table n m → ℕ → A52.Counts m → Fin m → A52.Counter.Run (A52.Shot n) :=
+fun {m n} p w r v a =>
+  have b := A52.Counter.loop r (p.buildStep w v false);
+  have c := A52.Counter.loop r (p.buildStep w v true);
+  have t := A52.testRun w a;
+  have out := { first := b.out, second := c.out, test := t.out };
+  { out := out.deliver, steps := b.steps + c.steps + t.steps + A52.Plan.linkWork out + 16 * n + 16 }
+def A52.Plan.make : {n m : ℕ} → A52.Plan m → A52.Table n m → ℕ → A52.Counts m → Fin m → A52.Counter.Run (A52.Shot n) :=
+fun {n m} p w j v a => p.buildShot w (p.repeatProgram j).out v a
+def A52.Plan.stage : {n m : ℕ} →
+  (p : A52.Plan m) → A52.Table n m → ℕ → A52.Counts m → A52.BatchBits m p.N → A52.Counter.Run (A52.Counts m) :=
+fun {n m} p w j v b =>
+  have r := p.repeatProgram j;
+  have out := p.updateRun r.out v (A52.counts b);
+  have work := ∑ i, (p.N * ((p.make w j v i).steps + 2) + (A52.countBits (b i)).steps + 4);
+  { out := out.out, steps := r.steps + work + out.steps + 2 }
+def A52.Plan.controller : {n m : ℕ} →
+  A52.Plan m → A52.Table n m → A52.Mat n → (A52.Counts m → ℝ) → ℕ → ℕ → A52.Counts m → ℝ :=
+fun {n m} p w X loss x x_1 x_2 =>
+  Nat.brecOn (motive := fun x => ℕ → A52.Counts m → ℝ) x (A52.Plan.controller._f p w X loss) x_1 x_2
+def A52.Plan.paths : {m n : ℕ} →
+  (p : A52.Plan m) → A52.Table n m → A52.Mat n → (k : ℕ) → ℕ → A52.Counts m → (p.History k → ℝ) → ℝ :=
+fun {m n} p w X x x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x => ℕ → A52.Counts m → (p.History x → ℝ) → ℝ) x (A52.Plan.paths._f p w X) x_1 x_2 x_3
+def A52.Plan.weight : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → A52.Mat n → p.History p.s → ℝ :=
+fun {m n} p w X b => A52.Expectation.mass (p.paths w X p.s 0 p.initial) b
+def A52.Plan.succeeds : {m n : ℕ} → (p : A52.Plan m) → A52.Table n m → (Fin m → ℝ) → ℝ → p.History p.s → Prop :=
+fun {m n} p w x ε b => ∀ (a : Fin m), |x a - p.value (p.state w (p.extend b) p.s a)| ≤ ε
+def A52.Plan.successProbability : {m n : ℕ} →
+  A52.Plan m → A52.Table n m → A52.Labels (A52.Space n) (Fin m) → (Fin m → ℝ) → ℝ → ℝ :=
+fun {m n} p w F x ε => ∑ b, if p.succeeds w x ε b then p.weight w (A52.gen F x) b else 0
+def A52.Plan.errorProbability : {m n : ℕ} →
+  A52.Plan m → A52.Table n m → A52.Labels (A52.Space n) (Fin m) → (Fin m → ℝ) → ℝ → ℝ :=
+fun {m n} p w F x ε =>
+  p.controller w (A52.gen F x) (fun v => if ∀ (a : Fin m), |x a - p.value (v a)| ≤ ε then 0 else 1) p.s 0 p.initial
+def A52.Plan.totalTime : {n m : ℕ} → (p : A52.Plan m) → A52.Table n m → p.Tape → ℝ :=
+fun {n m} p w b => ∑ j ∈ Finset.range p.s, ∑ a, ↑p.N * p.timeUsed (p.make w j (p.state w b j) a).out
+def A52.Plan.totalGates : {n m : ℕ} → (p : A52.Plan m) → A52.Table n m → p.Tape → ℕ :=
+fun {n m} p w b => ∑ j ∈ Finset.range p.s, ∑ a, p.N * (p.make w j (p.state w b j) a).out.size
+def A52.Plan.totalBits : {n m : ℕ} → (p : A52.Plan m) → A52.Table n m → p.Tape → ℕ :=
+fun {n m} p w b => p.startup n + ∑ j ∈ Finset.range p.s, (p.stage w j (p.state w b j) (b j)).steps
+def A52.Poly : A52.SizeFunction → Prop :=
+fun f => ∃ c d, ∀ (m : ℕ) (p : A52.Plan m) (n : ℕ), f m p n ≤ c * A52.sizeVar m p n ^ d
+A52.implemented_fixed_minimum :
+  ∃ c d,
+    ∀ (cut ε : ℝ),
+      0 < cut →
+        0 < ε →
+          ε ≤ 1 →
+            ∃ T s,
+              ∃ (hT : 1 ≤ T),
+                T = ⌈cut⌉₊ + 1 ∧
+                  cut < ↑T ∧
+                    ↑T < cut + 2 ∧
+                      A52.radius s ≤ ε ∧
+                        2 ^ s ≤ 2 / ε ∧
+                          ∀ (n m : ℕ) (labels : Fin m → (A52.register n).W) (hi : Function.Injective labels)
+                            (hn : ∀ (a : Fin m), labels a ≠ (A52.register n).id),
+                            have p := { T := T, s := s, positive := hT };
+                            have w := A52.words labels;
+                            (∀ (e : Bool),
+                                cut < p.duration e ∧
+                                  (p.duration e = ↑T ∨ p.duration e = A52.gap (A52.scale T m) + ↑T)) ∧
+                              (∀ (b : p.Tape),
+                                  (∀ j < s,
+                                      ∀ (i : Fin m),
+                                        (p.make w j (p.state w b j) i).out.queries =
+                                          List.replicate (A52.reps p.K j) false ++
+                                            List.replicate (A52.reps p.K j) true) ∧
+                                    p.totalTime w b ≤ 12 * ↑T * ↑m * ↑(A52.shots (A52.scale T m) m s) / ε ∧
+                                      ↑(p.totalBits w b + p.totalGates w b) ≤ ↑c * (↑n + ↑m + ↑T + 2 / ε + 1) ^ d) ∧
+                                ∀ (x : Fin m → ℝ),
+                                  (∀ (a : Fin m), |x a| ≤ 1) →
+                                    have F := A52.pauliLabels (A52.register n) labels hi hn;
+                                    p.errorProbability w F x ε ≤ 1 / 3 ∧
+                                      (∀ (b : p.History p.s), 0 ≤ p.weight w (A52.gen F x) b) ∧
+                                        ∑ b, p.weight w (A52.gen F x) b = 1 ∧ 2 / 3 ≤ p.successProbability w F x ε
+A52.local_fixed_minimum :
+  ∃ c d,
+    ∀ (cut ε : ℝ),
+      0 < cut →
+        0 < ε →
+          ε ≤ 1 →
+            ∃ T s,
+              ∃ (hT : 1 ≤ T),
+                T = ⌈cut⌉₊ + 1 ∧
+                  cut < ↑T ∧
+                    ↑T < cut + 2 ∧
+                      A52.radius s ≤ ε ∧
+                        2 ^ s ≤ 2 / ε ∧
+                          ∀ (n m Δ : ℕ) (labels : Fin m → (A52.register n).W) (hi : Function.Injective labels)
+                            (hn : ∀ (a : Fin m), labels a ≠ (A52.register n).id),
+                            (∀ (i : Fin n), (A52.touching labels i).card ≤ Δ) →
+                              have p := { T := T, s := s, positive := hT };
+                              have w := A52.words labels;
+                              (∀ (e : Bool),
+                                  cut < p.duration e ∧
+                                    (p.duration e = ↑T ∨ p.duration e = A52.gap (A52.scale T m) + ↑T)) ∧
+                                (∀ (b : p.Tape),
+                                    p.totalTime w b ≤ 38654705664 * ↑T ^ 5 * (↑(n * Δ) + 1) ^ 10 * (↑s + 1) / ε ∧
+                                      ↑(p.totalBits w b + p.totalGates w b) ≤
+                                        ↑c * (↑n + ↑(n * Δ) + ↑T + 2 / ε + 1) ^ d) ∧
+                                  ∀ (x : Fin m → ℝ),
+                                    (∀ (i : Fin n), ∑ a ∈ A52.touching labels i, |x a| ≤ 1) →
+                                      have F := A52.pauliLabels (A52.register n) labels hi hn;
+                                      p.errorProbability w F x ε ≤ 1 / 3 ∧
+                                        (∀ (b : p.History p.s), 0 ≤ p.weight w (A52.gen F x) b) ∧
+                                          ∑ b, p.weight w (A52.gen F x) b = 1 ∧ 2 / 3 ≤ p.successProbability w F x ε
+'A52.product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.ticks_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.rotation_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.compile_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.block_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.arm_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.queries_eq' depends on axioms: [propext]
+'A52.test_branches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.test_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.both_outcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.test_mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.circuit_accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.move_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.tally_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.compiled_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Counter.Stack.apply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Counter.Expr.onBits_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Counter.Expr.run_bin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Counter.Expr.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.setup_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Counter.pell_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.updateRun_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Serial.execute_stream' depends on axioms: [propext, Quot.sound]
+'A52.Shot.receive_send' depends on axioms: [propext, Quot.sound]
+'A52.Shot.packet_size' depends on axioms: [propext]
+'A52.Plan.build_shot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.controller_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.time_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.work_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.work_polynomial' depends on axioms: [propext, Quot.sound]
+'A52.Plan.paths_controller' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.finish_on_tape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.history_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.error_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.precompute_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.Plan.recipe_correct' depends on axioms: [propext, Quot.sound]
+'A52.Plan.channel_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.implemented_fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A52.local_fixed_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+auditing A52.Counters
+auditing A52.Stacks
+auditing A52.Arithmetic
+auditing A52.Basic
+auditing A52.Schedule
+auditing A52.Pulses
+auditing A52.Cost
+auditing A52.Plan
+auditing A52.Flow
+auditing A52.Repeat
+auditing A52.Readout
+auditing A52.Frame
+auditing A52.Pauli
+auditing A52.Wires
+auditing A52.Rotation
+auditing A52.Signal
+auditing A52.Stability
+auditing A52.Product
+auditing A52.Compiler
+auditing A52.Arms
+auditing A52.Swap
+auditing A52.Probe
+auditing A52.Interference
+auditing A52.Update
+auditing A52.Shot
+auditing A52.Grid
+auditing A52.Sampling
+auditing A52.Batch
+auditing A52.Learner
+auditing A52.Tally
+auditing A52.Adaptive
+auditing A52.Registers
+auditing A52.Formulas
+auditing A52.Encoding
+auditing A52.Transport
+auditing A52.Streams
+auditing A52.Controller
+auditing A52.Precision
+auditing A52.History
+auditing A52.Resources
+auditing A52.Polynomial
+auditing A52.Implementation
+auditing A52.Local
+auditing A52.Channel
+auditing A52.Compact
+auditing A52
+Checked 1824 declarations in 46 modules.
+replaying A52.Encoding
+replaying A52.Transport
+replaying A52.Arithmetic
+replaying A52.Counters
+replaying A52.Controller
+replaying A52.Probe
+replaying A52.Polynomial
+replaying A52.Pauli
+replaying A52.Arms
+replaying A52.Adaptive
+replaying A52.Update
+replaying A52.Flow
+replaying A52.Implementation
+replaying A52.Channel
+replaying A52.Basic
+replaying A52.Readout
+replaying A52.Rotation
+replaying A52.Precision
+replaying A52.Swap
+replaying A52.Product
+replaying A52.Grid
+replaying A52.Wires
+replaying A52.Interference
+replaying A52.Tally
+replaying A52.Repeat
+replaying A52.Registers
+replaying A52.Local
+replaying A52.Schedule
+replaying A52.Compiler
+replaying A52.Streams
+replaying A52.Frame
+replaying A52.Formulas
+replaying A52.Stability
+replaying A52.Batch
+replaying A52.Plan
+replaying A52.Compact
+replaying A52.Pulses
+replaying A52.Sampling
+replaying A52.Learner
+replaying A52.Stacks
+replaying A52.Shot
+replaying A52.Cost
+replaying A52.Resources
+replaying A52.History
+replaying A52.Signal
+replaying A52
+Axiom audit and kernel replay passed for 46 modules.
+$ uv run check_probe.py
+Installed 1 package in 5ms
+All 64 noncommuting probe checks passed.
+$ uv run check_implementation.py
+Passed 1,620 counter evaluations, an all-opcode round trip and two malformed streams.
+Replayed split and readout streams for all 20 one- and two-site words.
+Passed 6 plans, 108 phase words, 378 grid updates and 34 sign comparisons.
